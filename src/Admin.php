@@ -175,7 +175,7 @@ class Admin {
 						</div>
 					</div>
 					<?php if ( empty( $full_access_token ) && empty( $client_id ) && empty( $client_secret ) ) { ?>
-						<p><?php _e( 'A Wave Client ID + Wave Client Secret -or- Wave Full Access Token must be saved here to continue.', 'edd-wave' ); ?></p>
+						<p><?php _e( 'Your Wave Client ID + Wave Client Secret and Wave Full Access Token are empty. We\'ll just assume you\'ve defined your full access token in a safer manner than saving it here.', 'edd-wave' ); ?></p>
 						<?php
 						submit_button( null, '', 'edd-wave-submit' );
 					} ?>
