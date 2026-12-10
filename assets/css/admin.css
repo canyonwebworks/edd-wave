@@ -15,3 +15,13 @@ h2 {
 #full-access-token {
 	flex: 1 1 0;
 }
+
+.wave-icon {
+	background-repeat: no-repeat;
+	background-position: center;
+	background-size: 15px auto;
+	display: inline-block;
+	height: 15px;
+	margin: 0 0 0 3px;
+	width: 15px;
+}
