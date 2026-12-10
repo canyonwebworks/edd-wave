@@ -59,5 +59,5 @@ function eddwave() {
 add_action( 'plugins_loaded', 'eddwave' );
 
 function edd_wave_edd_required_notice() {
-	echo '<div class="error"><p>' . esc_html__( 'The EDD Wave plugin requires Easy Digital Downloads be installed and activated.', 'edd-wave' ) . '</p></div>';
+	echo '<div class="error"><p>The EDD Wave plugin requires Easy Digital Downloads be installed and activated.</p></div>'; // Not translation-ready
 }
