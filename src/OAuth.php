@@ -26,8 +26,6 @@ class OAuth {
 		add_action( 'admin_post_edd_wave_oauth_callback',           [ $this, 'oauth_callback_handler' ] );
 		add_action( 'admin_post_nopriv_edd_wave_oauth_callback',    [ $this, 'oauth_callback_handler' ] ); // Just in case
 
-		error_log( 'redirect_uri: ' . print_r( $this->redirect_uri, true ) );
-
 	}
 
 	/**

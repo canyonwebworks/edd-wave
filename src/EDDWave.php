@@ -204,7 +204,7 @@ final class EDDWave {
 		try {
 			$balance_transaction = edds_api_request( 'BalanceTransaction', 'retrieve', $charge->balance_transaction );
 		} catch ( Exception $e ) {
-			edd_debug_log_e( $e );
+			edd_debug_log_exception( $e );
 			return;
 		}
 
