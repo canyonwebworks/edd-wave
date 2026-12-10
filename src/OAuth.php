@@ -16,8 +16,52 @@ class OAuth {
 
 	public function __construct() {
 
-		$this->client_id        = eddwave()->settings['client_id'] ?? '';
-		$this->redirect_uri     = admin_url( 'admin-post.php?action=edd_wave_oauth_callback' );
+		$this->client_id    = eddwave()->settings['client_id'] ?? '';
+		$this->redirect_uri = $this->get_redirect_uri();
+
+		// Attempt a Wave Apps Oauth authorization connection when Admin button is clicked
+		add_action( 'admin_post_edd_wave_oauth_connect',            [ $this, 'oauth_connect_redirect' ] );
+
+		// Listen for Wave callback
+		add_action( 'admin_post_edd_wave_oauth_callback',           [ $this, 'oauth_callback_handler' ] );
+		add_action( 'admin_post_nopriv_edd_wave_oauth_callback',    [ $this, 'oauth_callback_handler' ] ); // Just in case
+
+		error_log( 'redirect_uri: ' . print_r( $this->redirect_uri, true ) );
+
+	}
+
+	/**
+	 * Get a (possibly filtered) redirect URI for Wave Apps calls
+	 *
+	 * @return string
+	 */
+	private function get_redirect_uri(): string {
+
+		$redirect_uri = remove_query_arg( 'action', apply_filters( 'edd_wave_redirect_uri', admin_url( 'admin-post.php' ) ) );
+		return add_query_arg( 'action', 'edd_wave_oauth_callback', $redirect_uri );
+
+	}
+
+	/**
+	 * Attempt a Wave Apps Oauth authorization connection
+	 *
+	 * @return void
+	 */
+	public function oauth_connect_redirect(): void {
+
+		if ( ! current_user_can( 'manage_shop_settings' ) ) {
+			edd_debug_log( 'EDD + Wave: ' . __( 'You don\'t have permission to do that.', 'edd-wave' ) );
+			return;
+		}
+
+		$oauth_url = $this->get_authorization_url();
+
+		if ( ! empty( $oauth_url ) ) {
+			wp_redirect( $oauth_url );
+			exit;
+		}
+
+		wp_die( 'EDD + Wave: ' . __( 'OAuth not configured properly. Please check Client ID and Secret in settings.', 'edd-wave' ) );
 
 	}
 
@@ -27,10 +71,10 @@ class OAuth {
 	 *
 	 * @return string
 	 */
-	public function get_authorization_url() {
+	public function get_authorization_url(): string {
 
 		if ( empty( $this->client_id ) || ! function_exists( 'wp_generate_password' ) ) {
-			edd_debug_log( __( 'EDD Wave OAuth: Cannot proceed without a Client ID.', 'edd-wave' ) );
+			edd_debug_log( 'EDD + Wave: ' . __( 'Authorization cannot proceed without a Client ID.', 'edd-wave' ) );
 			return '';
 		}
 
@@ -43,13 +87,39 @@ class OAuth {
 		$params = [
 			'client_id'      => $this->client_id,
 			'response_type'  => 'code',
-			'scope'          => $scope,
-			'redirect_uri'   => urlencode( $this->redirect_uri ),
+			'scope'          => urlencode( $scope ),
+			'redirect_uri'   => $this->redirect_uri,
 			'state'          => $state,
 			'approval_prompt'=> 'auto', // Use 'force' if you want to force re-prompt every time
 		];
 
 		return add_query_arg( $params, 'https://api.waveapps.com/oauth2/authorize/' );
+
+	}
+
+
+	/**
+	 * Handle a callback from Wave Apps in Oauth
+	 *
+	 * @return void
+	 */
+	public function oauth_callback_handler(): void {
+
+		if ( ! isset( $_GET['code'], $_GET['state'] ) ) {
+			wp_die( 'Wave + EDD: Invalid OAuth response' );
+		}
+
+		$success = $this->handle_callback( sanitize_text_field( $_GET['code'] ), sanitize_text_field( $_GET['state'] ) );
+		$redirect_url = admin_url( 'admin.php?page=edd-wave&settings-updated=true' );
+		if ( $success ) {
+			add_settings_error( 'edd_wave', 'oauth_success', 'Connected successfully!', 'success' );
+			add_query_arg( 'connected', true, $redirect_url );
+		} else {
+			add_settings_error( 'edd_wave', 'oauth_fail', 'Connection failed. See logs.' );
+			add_query_arg( 'connected', false, $redirect_url );
+		}
+		wp_redirect( $redirect_url );
+		exit;
 
 	}
 
@@ -194,7 +264,7 @@ class OAuth {
 
 		if ( 403 === $code ) {
 			// Per docs: 403 means subscription is no longer active
-			edd_debug_log( __( 'EDD Wave OAuth - 403 Forbidden - Business subscription may be inactive.', 'edd-wave' ) );
+			edd_debug_log( 'EDD + Wave: ' . __(  '403 Forbidden - Business subscription may be inactive.', 'edd-wave' ) );
 			return false;
 		}
 
@@ -203,7 +273,7 @@ class OAuth {
 			return true;
 		}
 
-		edd_debug_log( 'EDD Wave Oauth - Token Refresh Failed: ' . print_r( $body, true ) );
+		edd_debug_log( 'EDD + Wave: ' . __( 'Token Refresh Failed', 'edd-wave' ) . ' ' . print_r( $body, true ) );
 		return false;
 	}
 
@@ -283,3 +353,5 @@ class OAuth {
 	}
 
 }
+
+new OAuth();
