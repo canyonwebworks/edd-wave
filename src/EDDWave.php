@@ -1,18 +1,19 @@
 <?php
 
 namespace CanyonWebworks\EDDWave;
-use EDD\Gateways\PayPal;
+use EDD\Gateways\PayPal\API as PayPalAPI;
+use EDD_Payment;
 use Exception;
 
 defined( 'ABSPATH' ) || exit; // Exit if accessed directly
 
 final class EDDWave {
 
-	public $settings;
+	public array $settings;
 
-	private $payment_completed_date;
+	private string $payment_completed_date;
 
-	private $anchor_account_id = '';
+	private string $anchor_account_id = '';
 
 	/**
 	 * Single instance of the EDDWave class
@@ -46,17 +47,17 @@ final class EDDWave {
 	 */
 	private function load(): void {
 
-		require_once EDD_WAVE_PLUGIN_DIR . '/src/Settings.php';
-		require_once EDD_WAVE_PLUGIN_DIR . '/src/OAuth.php';
-
 		$this->settings = (array) get_option( 'edd_wave', [] );
+
+		require_once EDD_WAVE_PLUGIN_DIR . '/src/Admin.php';
+		require_once EDD_WAVE_PLUGIN_DIR . '/src/OAuth.php';
 
 		$this->payment_completed_date = date( 'Y-m-d' );
 
 		add_action( 'init', [ $this, 'init' ] );
 
 		if ( empty( $this->settings['access_token'] ) && empty( $this->get_full_access_token() ) ) {
-			edd_debug_log( __( 'Wave + EDD warning: a Wave access token must be saved in settings to reach API.', 'edd-wave' ) );
+			edd_debug_log( 'Wave + EDD warning: a Wave access token must be saved in settings to reach API.' ); // Not translation-ready
 			return;
 		}
 
@@ -78,25 +79,16 @@ final class EDDWave {
 	}
 
 	/**
-	 * Fire up the settings and oauth handlers
+	 * Runs on WP `init` hook
 	 *
 	 * @return void
 	 */
-	public function init() {
+	public function init(): void {
 
 		load_plugin_textdomain( 'edd-wave', false, EDD_WAVE_PLUGIN_DIR . '/lang' );
 
-		if ( is_admin() ) {
-			if ( current_user_can( 'manage_shop_settings' ) ) {
-				new Settings;
-
-				// Register OAuth handlers
-				add_action( 'admin_post_edd_wave_oauth_connect',            [ $this, 'oauth_connect_redirect' ] );
-				add_action( 'admin_post_edd_wave_oauth_callback',           [ $this, 'oauth_callback_handler' ] );
-				add_action( 'admin_post_nopriv_edd_wave_oauth_callback',    [ $this, 'oauth_callback_handler' ] ); // Just in case
-
-			}
-
+		if ( current_user_can( 'manage_shop_settings' ) ) {
+			new Admin;
 		}
 
 	}
@@ -111,7 +103,7 @@ final class EDDWave {
 	 *
 	 * @return void
 	 */
-	public function edd_after_payment_actions( int $payment_id, object $payment, object $customer ) {
+	public function edd_after_payment_actions( int $payment_id, object $payment, object $customer ): void {
 
 		$payment_method = edd_get_payment_gateway( $payment_id ); // e.g. 'stripe' or 'paypal_commerce'
 		if ( 'paypal_commerce' !== $payment_method && 'paypal' !== $payment_method ) {
@@ -119,10 +111,10 @@ final class EDDWave {
 			return;
 		}
 
-		$paypal_order_id = edd_get_payment_meta( $payment_id, 'paypal_order_id', true );
+		$paypal_order_id = edd_get_payment_meta( $payment_id, 'paypal_order_id' );
 
 		try {
-			$api = new PayPal\API();
+			$api = new PayPalAPI();
 			// https://developer.paypal.com/docs/api/orders/v2/#orders_get
 			$response = $api->make_request( 'v2/checkout/orders/' . urlencode( $paypal_order_id ), [], [], 'GET' );
 
@@ -131,17 +123,16 @@ final class EDDWave {
 			}
 
 			if ( ! $response->purchase_units ) {
-				throw new Exception( __( 'Bad (unusable) response from PayPal API.', 'edd-wave' ) );
+				throw new Exception( 'EDD + Wave: ' . __( 'Bad (unusable) response from PayPal API.', 'edd-wave' ) );
 			}
 
 			if ( ! $payment->downloads ) {
-				throw new Exception( __( 'EDD payment object doesn\'t seem to include any downloads.', 'edd-wave' ) );
+				throw new Exception( 'EDD + Wave: ' . __( 'Payment object doesn\'t seem to include any downloads.', 'edd-wave' ) );
 			}
 
 		} catch ( Exception $e ) {
-			edd_debug_log( 'Wave + EDD Exception: ' . $e->getMessage() );
+			edd_debug_log_exception( $e );
 			return;
-
 		}
 
 		$this->anchor_account_id = $this->settings['paypal_anchor_account_id'];
@@ -179,7 +170,7 @@ final class EDDWave {
 		}
 
 		if ( empty( $line_items ) ) {
-			edd_debug_log( __( 'Wave + EDD error: no data collected to send to Wave!', 'edd-wave' ) );
+			edd_debug_log( 'EDD + Wave: ' . __( 'No data collected to send to Wave!', 'edd-wave' ) );
 			return;
 		}
 
@@ -193,9 +184,8 @@ final class EDDWave {
 	 * need to proceed. Any earlier and we might be missing data such as merchant fee.
 	 *
 	 * @param object $event
-	 *
 	 */
-	public function stripe_event_charge_updated( $event ) {
+	public function stripe_event_charge_updated( object $event ): void {
 
 		$charge = $event->data->object;
 
@@ -214,7 +204,7 @@ final class EDDWave {
 		try {
 			$balance_transaction = edds_api_request( 'BalanceTransaction', 'retrieve', $charge->balance_transaction );
 		} catch ( Exception $e ) {
-			edd_debug_log( __( 'Wave + EDD error: API Balance Transaction fetch failed. Aborting', 'edd-wave' ) );
+			edd_debug_log_e( $e );
 			return;
 		}
 
@@ -222,12 +212,12 @@ final class EDDWave {
 
 		// Get EDD Payment ID from Stripe Charge ID
 		$payment_id = edd_get_purchase_id_by_transaction_id( $charge->id );
-		$payment = new \EDD_Payment( $payment_id );
+		$payment = new EDD_Payment( $payment_id );
 
 		// Get EDD order line items array
 		$line_items = $this->get_line_items( $payment );
 		if ( empty( $line_items ) ) {
-			edd_debug_log( __( 'Wave + EDD error: no data collected to send to Wave!', 'edd-wave' ) );
+			edd_debug_log( 'EDD + Wave: ' . __( 'No data collected to send to Wave!', 'edd-wave' ) );
 			return;
 		}
 
@@ -240,7 +230,7 @@ final class EDDWave {
 				'balance'   => 'DEBIT'
 			];
 		} else {
-			edd_debug_log( __( 'Wave + EDD warning: Merchant fee data is missing so it is impossible to send a balanced transaction to Wave. Aborting.', 'edd-wave' ) );
+			edd_debug_log( 'EDD + Wave: ' . __( 'Merchant fee data is missing so it is impossible to send a balanced transaction to Wave. Aborting.', 'edd-wave' ) );
 			return;
 		}
 
@@ -253,9 +243,8 @@ final class EDDWave {
 	 * need to proceed. Any earlier and we might be missing data such as merchant fee.
 	 *
 	 * @param object $event
-	 *
 	 */
-	public function stripe_event_refund_created( $event ) {
+	public function stripe_event_refund_created( object $event ): void {
 
 		// https://docs.stripe.com/api/refunds/object
 		$refund = $event->data->object;
@@ -269,7 +258,7 @@ final class EDDWave {
 
 		// Get EDD Payment ID from Stripe Charge ID
 		$payment_id = edd_get_purchase_id_by_transaction_id( $refund->charge );
-		$payment = new \EDD_Payment( $payment_id );
+		$payment = new EDD_Payment( $payment_id );
 
 		$line_items = [];
 		if ( isset( $payment->cart_details ) && 1 === count( $payment->cart_details ) ) {
@@ -286,7 +275,7 @@ final class EDDWave {
 				}
 			}
 			if ( empty( $default_account ) ) {
-				edd_debug_log( __( 'Wave + EDD error: Could not get Wave account ID to apply refund to.', 'edd-wave' ) );
+				edd_debug_log( 'EDD + Wave: ' . __('Could not get Wave account ID to apply refund to.', 'edd-wave' ) );
 				return;
 			}
 			$line_items['accountId'] = $default_account;
@@ -318,12 +307,12 @@ final class EDDWave {
 		foreach ( $payment->cart_details as $item ) {
 
 			if ( ! isset( $item['id'] ) ) {
-				edd_debug_log( __( 'Wave + EDD warning: A cart item was skipped in the foreach() loop, due to missing item ID.', 'edd-wave' ) );
+				edd_debug_log( 'EDD + Wave: ' . __('A cart item was skipped in the foreach() loop, due to missing item ID.', 'edd-wave' ) );
 				continue;
 			}
 
 			if ( isset( $item['item_number']['options']['is_upgrade'] ) && true === $item['item_number']['options']['is_upgrade'] ) {
-				edd_debug_log( __( 'Wave + EDD warning: Software License upgrade purchase not logged in Wave for payment ID: ', 'edd-wave' ) . $payment->ID );
+				edd_debug_log( 'EDD + Wave: ' . __('Software License upgrade purchase not logged in Wave for payment ID: ', 'edd-wave' ) . $payment->ID );
 				continue;
 			}
 
@@ -421,10 +410,10 @@ final class EDDWave {
 	 *
 	 * @return void
 	 */
-	public function create_wave_transaction( object $payment, array $line_items, $net ) {
+	public function create_wave_transaction( object $payment, array $line_items, $net ): void {
 
 		// Gather data to send
-		$data = wp_json_encode([
+		$data = wp_json_encode( [
 
 			'query' => 'mutation ($inputMoneyTransactionCreate: MoneyTransactionCreateInput!) { moneyTransactionCreate(input: $inputMoneyTransactionCreate) { didSucceed, inputErrors { code, message, path } } }',
 			'variables' => [
@@ -459,11 +448,11 @@ final class EDDWave {
 
 		$createdPayment = $this->http_request( $data );
 
-		if ( $createdPayment && true == $createdPayment['data']['moneyTransactionCreate']['didSucceed'] ) {
+		if ( ! empty( $createdPayment ) && $createdPayment['data']['moneyTransactionCreate']['didSucceed'] ) {
 			return; // we are successful/finished, no need to log error
 		}
 
-		edd_debug_log( __( 'Wave + EDD error: Payment not created at Wave.', 'edd-wave' ) );
+		edd_debug_log( 'EDD + Wave: ' . __('Payment not created at Wave.', 'edd-wave' ) );
 
 	}
 
@@ -562,7 +551,7 @@ final class EDDWave {
 	/**
 	 * Get accounts (by type) from Wave Apps
 	 *
-	 * @param string $types ASSET, EQUITY, EXPENSE, INCOME, LIABILITY
+	 * @param string $type ASSET, EQUITY, EXPENSE, INCOME, LIABILITY
 	 *     Could also be JSON-formatted array, e.g. [ 'INCOME', 'EXPENSE' ]
 	 *
 	 * @return object|bool
@@ -627,7 +616,7 @@ final class EDDWave {
 		$wave_accounts = $this->get_accounts( 'INCOME' );
 
 		if ( ! isset( $wave_accounts['data']['business']['accounts']['edges'] ) ) {
-			edd_debug_log( __( 'Wave + EDD error: Failed to fetch accounts from Wave.', 'edd-wave' ) );
+			edd_debug_log( 'EDD + Wave: ' . __('Failed to fetch accounts from Wave.', 'edd-wave' ) );
 			return false;
 		}
 
@@ -645,47 +634,10 @@ final class EDDWave {
 
 	}
 
-	public function oauth_connect_redirect() {
-
-		if ( ! current_user_can( 'manage_shop_settings' ) ) {
-			wp_die( 'Unauthorized' );
-		}
-
-		$oauth_url = (new OAuth())->get_authorization_url();
-
-		if ( $oauth_url ) {
-			wp_redirect( $oauth_url );
-			exit;
-		}
-
-		wp_die( __( 'Wave + EDD: OAuth not configured properly. Please check Client ID and Secret in settings.', 'edd-wave' ) );
-
-	}
-
-	public function oauth_callback_handler() {
-
-		if ( ! isset( $_GET['code'], $_GET['state'] ) ) {
-			wp_die( 'Wave + EDD: Invalid OAuth response' );
-		}
-
-		$oauth = new OAuth();
-		$success = $oauth->handle_callback( sanitize_text_field( $_GET['code'] ), sanitize_text_field( $_GET['state'] ) );
-
-		if ( $success ) {
-			add_settings_error( 'edd_wave', 'oauth_success', 'Connected successfully!', 'success' );
-			wp_redirect( admin_url( 'edit.php?post_type=download&page=wave-edd&settings-updated=true' ) );
-		} else {
-			add_settings_error( 'edd_wave', 'oauth_fail', 'Connection failed. See logs.', 'error' );
-			wp_redirect( admin_url( 'edit.php?post_type=download&page=wave-edd&settings-updated=true' ) );
-		}
-		exit;
-
-	}
-
 	/**
 	 * @return string
 	 */
-	private function get_full_access_token() {
+	private function get_full_access_token(): string {
 
 		// Allow runtime injection (AWS Secrets Manager, Vault, custom code)
 		$filtered = apply_filters( 'edd_wave_full_access_token', '' );
@@ -703,7 +655,7 @@ final class EDDWave {
 
 		// Check wp-config.php constants
 		if ( defined( $env_name ) && is_string( constant( $env_name ) ) ) {
-			return constant( $env_name );
+			return (string) constant( $env_name );
 		}
 
 		// Fallback to database option
