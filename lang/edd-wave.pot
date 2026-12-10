@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Wave + Easy Digital Downloads\n"
-"POT-Creation-Date: 2026-06-24 13:52-0600\n"
+"POT-Creation-Date: 2026-12-10 11:35-0800\n"
 "PO-Revision-Date: 2026-06-17 09:15-0600\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -10,7 +10,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
-"X-Generator: Poedit 3.8\n"
+"X-Generator: Poedit 3.10\n"
 "X-Poedit-Basepath: ..\n"
 "X-Poedit-Flags-xgettext: --add-comments=translators:\n"
 "X-Poedit-WPHeader: edd-wave.php\n"
@@ -20,203 +20,226 @@ msgstr ""
 "X-Poedit-SearchPath-0: .\n"
 "X-Poedit-SearchPathExcluded-0: *.min.js\n"
 
-#: Classes/EDDWave.php:64
+#. Plugin Name of the plugin/theme
+#: edd-wave.php:3
+msgid "Wave + Easy Digital Downloads"
+msgstr ""
+
+#. Description of the plugin/theme
+#: edd-wave.php:4
 msgid ""
-"Wave + EDD warning: a Wave access token must be saved in settings to reach "
-"API."
+"A helpful bookkeeping plugin that moves a successful EDD purchase into Wave "
+"Apps accounting, with a payment entry under Accounting -> Transactions."
 msgstr ""
 
-#: Classes/EDDWave.php:141
-msgid "Bad (unusable) response from PayPal API."
+#. Author of the plugin/theme
+#: edd-wave.php:8
+msgid "Canyon Webworks"
 msgstr ""
 
-#: Classes/EDDWave.php:146
-msgid "EDD payment object doesn't seem to include any downloads."
+#. Author URI of the plugin/theme
+#: edd-wave.php:9
+msgid "https://canyonwebworks.com"
 msgstr ""
 
-#: Classes/EDDWave.php:191 Classes/EDDWave.php:239
-msgid "Wave + EDD error: no data collected to send to Wave!"
-msgstr ""
-
-#: Classes/EDDWave.php:226
-msgid "Wave + EDD error: API Balance Transaction fetch failed. Aborting"
-msgstr ""
-
-#: Classes/EDDWave.php:252
-msgid ""
-"Wave + EDD warning: Merchant fee data is missing so it is impossible to send "
-"a balanced transaction to Wave. Aborting."
-msgstr ""
-
-#: Classes/EDDWave.php:298
-msgid "Wave + EDD error: Could not get Wave account ID to apply refund to."
-msgstr ""
-
-#: Classes/EDDWave.php:330
-msgid ""
-"Wave + EDD warning: A cart item was skipped in the foreach() loop, due to "
-"missing item ID."
-msgstr ""
-
-#: Classes/EDDWave.php:335
-msgid ""
-"Wave + EDD warning: Software License upgrade purchase not logged in Wave for "
-"payment ID: "
-msgstr ""
-
-#: Classes/EDDWave.php:475
-msgid "Wave + EDD error: Payment not created at Wave."
-msgstr ""
-
-#: Classes/EDDWave.php:639
-msgid "Wave + EDD error: Failed to fetch accounts from Wave."
-msgstr ""
-
-#: Classes/EDDWave.php:670
-msgid ""
-"Wave + EDD: OAuth not configured properly. Please check Client ID and Secret "
-"in settings."
-msgstr ""
-
-#: Classes/Settings.php:62
+#: src/Admin.php:64
 msgid "View EDD Wave settings"
 msgstr ""
 
-#: Classes/Settings.php:62
+#: src/Admin.php:64
 msgid "Settings"
 msgstr ""
 
-#: Classes/Settings.php:111
+#: src/Admin.php:125
 #, php-format
 msgid ""
 "Don't know where to start? <a href=\"%s\" target=\"_blank\" "
 "rel=\"noopener\">Start with a Wave account and API Application</a>"
 msgstr ""
 
-#: Classes/Settings.php:138
+#: src/Admin.php:127
+msgid ""
+"Thank you for supporting Indy WP development and woman-owned small business."
+msgstr ""
+
+#: src/Admin.php:151
 msgid "Connect to Wave Apps"
 msgstr ""
 
-#: Classes/Settings.php:141
+#: src/Admin.php:154
 msgid "Click to authorize this site with your Wave account."
 msgstr ""
 
-#: Classes/Settings.php:157
+#: src/Admin.php:170
 msgid ""
-"It is not secure and therefore inadvisable to use a full access key except "
+"It is not secure and therefore inadvisable to use a full access token except "
 "in a development environment."
 msgstr ""
 
-#: Classes/Settings.php:158
+#: src/Admin.php:171
 msgid ""
-"This option might benefit users without a paid Wave account, but Canyon "
-"Webworks assumes no responsibility for consequences of saving and using a "
-"Full Access Token here."
+"There are provisions built into EDD Wave for storing your full access token "
+"in an environment variable (`EDD_WAVE_FULL_ACCESS_TOKEN`), or passing it "
+"thru a filter (`edd_wave_full_access_token`), so PLEASE do that instead of "
+"entering/saving it here."
 msgstr ""
 
-#: Classes/Settings.php:158
+#: src/Admin.php:172
 msgid "Please use a Wave Client ID + Client Secret instead."
 msgstr ""
 
-#: Classes/Settings.php:164
+#: src/Admin.php:178
 msgid ""
-"A Wave Client ID + Wave Client Secret -or- Wave Full Access Token must be "
-"saved here to continue."
+"Your Wave Client ID + Wave Client Secret and Wave Full Access Token are "
+"empty. We'll just assume you've defined your full access token in a safer "
+"manner than saving it here."
 msgstr ""
 
-#: Classes/Settings.php:197
+#: src/Admin.php:215
+msgid "Make the EDD Wave icon more visible by moving it to the main WP menu."
+msgstr ""
+
+#: src/Admin.php:219
+#, php-format
+msgid ""
+"I %1sdonated a couple dollars to the software developer%2s whose work makes "
+"my life easier."
+msgstr ""
+
+#: src/Admin.php:232
 msgid "Error fetching businesses for this token: "
 msgstr ""
 
-#: Classes/Settings.php:199
+#: src/Admin.php:234
 msgid ""
-"Verify you are authenticated for this domain, and try re-loading the page"
+"Verify your token is correct, valid for this domain, and try re-loading the "
+"page"
 msgstr ""
 
-#: Classes/Settings.php:237
+#: src/Admin.php:272
 msgid "Error fetching Wave income accounts: "
 msgstr ""
 
-#: Classes/Settings.php:239
+#: src/Admin.php:274
 msgid ""
 "Verify you have selected the correct Wave business account above and try re-"
 "loading the page."
 msgstr ""
 
-#: Classes/Settings.php:242
+#: src/Admin.php:277
 msgid "You must be connected to Wave API to retrieve accounts."
 msgstr ""
 
-#: Classes/Settings.php:312
+#: src/Admin.php:347
 msgid "You must be connected to Wave API to retrieve products."
 msgstr ""
 
-#: Classes/Settings.php:318
+#: src/Admin.php:353
 msgid "Match your products to your Chart of Account income items below."
 msgstr ""
 
-#: Classes/Settings.php:323
+#: src/Admin.php:358
 msgid "Local EDD Product"
 msgstr ""
 
-#: Classes/Settings.php:325
+#: src/Admin.php:360
 msgid "Wave Income Account"
 msgstr ""
 
-#: Classes/Settings.php:415
+#: src/Admin.php:450
 msgid "You must be connected to Wave API to retrieve expenses."
 msgstr ""
 
-#: Classes/Settings.php:421
+#: src/Admin.php:456
 msgid "Match your fees, etc. to your Chart of Account expense items below."
 msgstr ""
 
-#: Classes/Settings.php:425
+#: src/Admin.php:460
 msgid "Local Expenses"
 msgstr ""
 
-#: Classes/Settings.php:427
+#: src/Admin.php:462
 msgid "Wave Expense Account"
 msgstr ""
 
-#: Classes/Settings.php:446
+#: src/Admin.php:481
 msgid "Discounts"
 msgstr ""
 
-#: Classes/Settings.php:464
+#: src/Admin.php:499
 msgid "Stripe Merchant Account Fees"
 msgstr ""
 
-#: Classes/Settings.php:494
+#: src/Admin.php:529
 msgid "PayPal Merchant Account Fees"
 msgstr ""
 
-#: Classes/Settings.php:522
+#: src/Admin.php:557
 msgid "You must be connected to Wave API to retrieve liability accounts."
 msgstr ""
 
-#: Classes/Settings.php:527
+#: src/Admin.php:562
+#, php-format
 msgid ""
-"Need better tax mapping? Consider hiring Canyon Webworks to build it, or "
-"submit a strong pull request."
+"Need better tax mapping? %1$sHire Canyon Webworks to build it%2$s, or submit "
+"a well-formed %3$spull request%2$s."
 msgstr ""
 
-#: edd-wave.php:48
+#: src/EDDWave.php:126
+msgid "Bad (unusable) response from PayPal API."
+msgstr ""
+
+#: src/EDDWave.php:130
+msgid "Payment object doesn't seem to include any downloads."
+msgstr ""
+
+#: src/EDDWave.php:173 src/EDDWave.php:220
+msgid "No data collected to send to Wave!"
+msgstr ""
+
+#: src/EDDWave.php:233
 msgid ""
-"The EDD Wave plugin requires Easy Digital Downloads be installed and "
-"activated."
+"Merchant fee data is missing so it is impossible to send a balanced "
+"transaction to Wave. Aborting."
 msgstr ""
 
-#. Plugin Name of the plugin/theme
-msgid "Wave + Easy Digital Downloads"
+#: src/EDDWave.php:278
+msgid "Could not get Wave account ID to apply refund to."
 msgstr ""
 
-#. Description of the plugin/theme
+#: src/EDDWave.php:310
+msgid "A cart item was skipped in the foreach() loop, due to missing item ID."
+msgstr ""
+
+#: src/EDDWave.php:315
+msgid "Software License upgrade purchase not logged in Wave for payment ID: "
+msgstr ""
+
+#: src/EDDWave.php:455
+msgid "Payment not created at Wave."
+msgstr ""
+
+#: src/EDDWave.php:619
+msgid "Failed to fetch accounts from Wave."
+msgstr ""
+
+#: src/OAuth.php:51
+msgid "You don't have permission to do that."
+msgstr ""
+
+#: src/OAuth.php:64
 msgid ""
-"This helpful bookkeeping WP plugin moves a successful EDD purchase into Wave "
-"Apps accounting, with a payment entry under Accounting -> Transactions."
+"OAuth not configured properly. Please check Client ID and Secret in settings."
 msgstr ""
 
-#. Author of the plugin/theme
-msgid "Canyon Webworks"
+#: src/OAuth.php:77
+msgid "Authorization cannot proceed without a Client ID."
+msgstr ""
+
+#: src/OAuth.php:267
+msgid "403 Forbidden - Business subscription may be inactive."
+msgstr ""
+
+#: src/OAuth.php:276
+msgid "Token Refresh Failed"
 msgstr ""

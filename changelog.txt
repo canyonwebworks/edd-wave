@@ -1,3 +1,13 @@
+3.0 - 10 December 2026
+ * Free Wave users who want to keep things safe:
+     version 3.0 of EDD Wave allows for storage of full access keys in environment variables or defined via filter hook!
+ * Further security review, adding nonce back to Connect button (for paying Wave users)
+ * Protect EDDWave singleton by blocking constructor
+ * Don't attempt translations too early
+ * Added a WP Uninstaller and LNT to new Housekeeping settings
+ * Add minimum PHP 8.0 requirement
+ * Update translation .POT file
+
 2.0 - June 2026
  * Use Stripe webhooks charge.updated to gather balance_transaction instead of edds_payment_complete - for more reliability
  * Add provisional Stripe refund handling
