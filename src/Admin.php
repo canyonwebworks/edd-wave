@@ -8,6 +8,8 @@ class Admin {
 
 	private ?array $settings;
 
+    private const WAVE_ICON = 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPCEtLSBHZW5lcmF0b3I6IEFkb2JlIElsbHVzdHJhdG9yIDI3LjIuMCwgU1ZHIEV4cG9ydCBQbHVnLUluIC4gU1ZHIFZlcnNpb246IDYuMDAgQnVpbGQgMCkgIC0tPgo8c3ZnIHZlcnNpb249IjEuMSIgaWQ9IkxheWVyXzEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHg9IjBweCIgeT0iMHB4IgoJIHZpZXdCb3g9IjAgMCA0MiA0MiIgc3R5bGU9ImVuYWJsZS1iYWNrZ3JvdW5kOm5ldyAwIDAgNDIgNDI7IiB4bWw6c3BhY2U9InByZXNlcnZlIj4KPHN0eWxlIHR5cGU9InRleHQvY3NzIj4KCS5zdDB7ZmlsbC1ydWxlOmV2ZW5vZGQ7Y2xpcC1ydWxlOmV2ZW5vZGQ7ZmlsbDojMDg0Rjk5O30KCS5zdDF7ZmlsbC1ydWxlOmV2ZW5vZGQ7Y2xpcC1ydWxlOmV2ZW5vZGQ7ZmlsbDojNUVCN0ZGO30KCS5zdDJ7ZmlsbC1ydWxlOmV2ZW5vZGQ7Y2xpcC1ydWxlOmV2ZW5vZGQ7ZmlsbDojMTQ3OUZCO30KPC9zdHlsZT4KPHBhdGggY2xhc3M9InN0MCIgZD0iTTQsMzFjMi40LDAuOCw0LjktMC41LDUuNy0yLjdsMi43LTguN2MwLjctMi4yLTAuNi00LjctMy01LjVMOS4yLDE0Yy0yLjQtMC44LTQuOSwwLjUtNS43LDIuN2wtMi43LDguNwoJYy0wLjcsMi4yLDAuNiw0LjcsMyw1LjVMNCwzMXoiLz4KPHBhdGggY2xhc3M9InN0MSIgZD0iTTMyLjUsNi4xQzMzLDQuOSwzNCwzLjksMzUuMSwzLjRjMC4xLDAsMC4xLTAuMSwwLjItMC4xYzAsMCwwLjEsMCwwLjEsMGMwLjktMC40LDEuOS0wLjQsMi45LTAuMWwwLjIsMC4xCgljMi40LDAuOCwzLjcsMy41LDIuOCw2YzAsMC02LjUsMjIuMS02LjUsMjIuMWMtMS43LDUuMS03LjEsNy43LTExLjgsNi40YzAsMC0xLjMtMC40LTEuOC0wLjdDMjUuOCwzNi4xLDMxLjYsOC4zLDMyLjUsNi4xeiIvPgo8cGF0aCBjbGFzcz0ic3QyIiBkPSJNNC44LDMzLjljMSwwLjMsMiwwLjMsMywwLjFjMC4yLDAsMC4zLTAuMSwwLjUtMC4xYzEuOS0wLjYsMy42LTIuMiw0LjMtNC4zbDUuMS0xNi44YzAuOC0yLjYsMy41LTQsNS44LTMuMwoJbDAuMiwwLjFjMi40LDAuOCwzLjcsMy41LDIuOCw2YzAsMC00LjgsMTUuOS01LjUsMTcuM2MtNC45LDktMTQuMiw0LjYtMTYuOSwwLjhjMC4yLDAuMSwwLjMsMC4xLDAuNSwwLjJMNC44LDMzLjl6Ii8+Cjwvc3ZnPgo=';
+
 	/**
 	 * Constructor
 	 */
@@ -38,7 +40,7 @@ class Admin {
 	 */
 	public function admin_enqueue_scripts( $hook ): void {
 
-		if ( 'toplevel_page_edd-wave' !== $hook ) {
+		if ( 'toplevel_page_edd-wave' !== $hook && 'download_page_edd-wave' !== $hook ) {
 			return;
 		}
 
@@ -76,7 +78,7 @@ class Admin {
 	 */
 	public function edd_settings_page_title( string $page_title, string $current_page, bool $is_single_view ) {
 
-		if ( 'wave-edd' === $current_page ) {
+		if ( 'edd-wave' === $current_page ) {
 			return 'Wave Apps Integration for EDD, by Canyon Webworks, LLC';
 		}
 		return $page_title;
@@ -94,8 +96,7 @@ class Admin {
 
 		if ( 'on' === $this->settings['main_menu_icon'] ) {
 			// Being cute but also stealing the Wave Apps icon
-			$wiz_icon = 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPCEtLSBHZW5lcmF0b3I6IEFkb2JlIElsbHVzdHJhdG9yIDI3LjIuMCwgU1ZHIEV4cG9ydCBQbHVnLUluIC4gU1ZHIFZlcnNpb246IDYuMDAgQnVpbGQgMCkgIC0tPgo8c3ZnIHZlcnNpb249IjEuMSIgaWQ9IkxheWVyXzEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHg9IjBweCIgeT0iMHB4IgoJIHZpZXdCb3g9IjAgMCA0MiA0MiIgc3R5bGU9ImVuYWJsZS1iYWNrZ3JvdW5kOm5ldyAwIDAgNDIgNDI7IiB4bWw6c3BhY2U9InByZXNlcnZlIj4KPHN0eWxlIHR5cGU9InRleHQvY3NzIj4KCS5zdDB7ZmlsbC1ydWxlOmV2ZW5vZGQ7Y2xpcC1ydWxlOmV2ZW5vZGQ7ZmlsbDojMDg0Rjk5O30KCS5zdDF7ZmlsbC1ydWxlOmV2ZW5vZGQ7Y2xpcC1ydWxlOmV2ZW5vZGQ7ZmlsbDojNUVCN0ZGO30KCS5zdDJ7ZmlsbC1ydWxlOmV2ZW5vZGQ7Y2xpcC1ydWxlOmV2ZW5vZGQ7ZmlsbDojMTQ3OUZCO30KPC9zdHlsZT4KPHBhdGggY2xhc3M9InN0MCIgZD0iTTQsMzFjMi40LDAuOCw0LjktMC41LDUuNy0yLjdsMi43LTguN2MwLjctMi4yLTAuNi00LjctMy01LjVMOS4yLDE0Yy0yLjQtMC44LTQuOSwwLjUtNS43LDIuN2wtMi43LDguNwoJYy0wLjcsMi4yLDAuNiw0LjcsMyw1LjVMNCwzMXoiLz4KPHBhdGggY2xhc3M9InN0MSIgZD0iTTMyLjUsNi4xQzMzLDQuOSwzNCwzLjksMzUuMSwzLjRjMC4xLDAsMC4xLTAuMSwwLjItMC4xYzAsMCwwLjEsMCwwLjEsMGMwLjktMC40LDEuOS0wLjQsMi45LTAuMWwwLjIsMC4xCgljMi40LDAuOCwzLjcsMy41LDIuOCw2YzAsMC02LjUsMjIuMS02LjUsMjIuMWMtMS43LDUuMS03LjEsNy43LTExLjgsNi40YzAsMC0xLjMtMC40LTEuOC0wLjdDMjUuOCwzNi4xLDMxLjYsOC4zLDMyLjUsNi4xeiIvPgo8cGF0aCBjbGFzcz0ic3QyIiBkPSJNNC44LDMzLjljMSwwLjMsMiwwLjMsMywwLjFjMC4yLDAsMC4zLTAuMSwwLjUtMC4xYzEuOS0wLjYsMy42LTIuMiw0LjMtNC4zbDUuMS0xNi44YzAuOC0yLjYsMy41LTQsNS44LTMuMwoJbDAuMiwwLjFjMi40LDAuOCwzLjcsMy41LDIuOCw2YzAsMC00LjgsMTUuOS01LjUsMTcuM2MtNC45LDktMTQuMiw0LjYtMTYuOSwwLjhjMC4yLDAuMSwwLjMsMC4xLDAuNSwwLjJMNC44LDMzLjl6Ii8+Cjwvc3ZnPgo=';
-			add_menu_page( 'EDD Wave', 'EDD Wave', 'edit_posts', 'edd-wave', [ $this, 'options_page' ], $wiz_icon, '151' );
+			add_menu_page( 'EDD Wave', 'EDD Wave', 'edit_posts', 'edd-wave', [ $this, 'options_page' ], self::WAVE_ICON, '151' );
 
 		} else {
 			add_submenu_page(
@@ -103,7 +104,7 @@ class Admin {
 				'EDD + Wave',
 				'Wave',
 				'manage_shop_settings',
-				'wave-edd',
+				'edd-wave',
 				[ $this, 'options_page' ],
 				10
 			);
@@ -201,25 +202,21 @@ class Admin {
 	/**
 	 * @return void
 	 */
-	private function output_housekeeping_settings() {
-
-		$lnt = $this->settings['lnt'] ?? '';
-		$main_menu_icon = $this->settings['main_menu_icon'] ?? '';
-		?>
+	private function output_housekeeping_settings() { ?>
 
 		<h2>Housekeeping</h2>
 		<fieldset>
 			<p>
-				<strong>Leave No Trace</strong><br>
-				<input id="lnt" type="checkbox" name="lnt" value="on" <?php if ( 'on' === $lnt ) { echo " checked"; } ?>> <label for="lnt">Check this and all EDD Wave settings will be destroyed when the plugin is deactivated.</label>
+				<strong>Leave No Trace</strong> 🐬<br>
+				<input id="lnt" type="checkbox" name="lnt" value="on" <?php checked( ( $this->settings['lnt'] ?? '' ), 'on' ); ?>> <label for="lnt">Check this and all EDD Wave settings will be destroyed when the plugin is deactivated.</label>
 			</p>
 			<p>
-				<strong>Icon in Main Menu</strong><br>
-				<input id="main_menu_icon" type="checkbox" name="main_menu_icon" value="on" <?php if ( 'on' === $main_menu_icon ) { echo " checked"; } ?>> <label for="main_menu_icon"><?php esc_html_e( 'Make the EDD Wave icon more visible by moving it to the main WP menu.', 'edd-wave' ); ?> 🤩</label>
+				<strong>Icon in Main Menu</strong> <i class="wave-icon" style="background-image: url( <?php echo self::WAVE_ICON; ?> ) !important;" aria-hidden="true"></i><br>
+				<input id="main_menu_icon" type="checkbox" name="main_menu_icon" value="on" <?php checked( ( $this->settings['main_menu_icon'] ?? '' ), 'on' ); ?>> <label for="main_menu_icon"><?php esc_html_e( 'Make the EDD Wave icon more visible by moving it to the main WP menu.', 'edd-wave' ); ?></label>
 			</p>
 			<p>
-				<strong>Thoughts & Prayers</strong><br>
-				<input id="attribution" type="checkbox"> <label for="attribution"><?php echo sprintf( esc_html( 'I cannot afford to %1sdonate to the software developer%2s, yet I have books to keep. I send invisible, silent praises their way.', 'edd-wave' ), '<a href="https://paypal.me/canyonwebworks" target="_blank" rel="noopener">', '</a>' ); ?></label>
+				<strong>Thank You</strong> 🤲🏼<br>
+				<input id="attribution" type="checkbox" <?php checked( ( $this->settings['main_menu_icon'] ?? '' ), 'on' );?>> <label for="attribution"><?php echo sprintf( __( 'I %1sdonated a couple dollars to the software developer%2s whose work makes my life easier.', 'edd-wave' ), '<a href="https://paypal.me/canyonwebworks" target="_blank" rel="noopener">', '</a>' ); ?></label>
 			</p>
 		</fieldset>
 
@@ -610,6 +607,11 @@ class Admin {
 				$settings['main_menu_icon'] = 'on';
 			} else {
 				unset( $settings['main_menu_icon'] );
+			}
+			if ( isset( $_POST['attribution'] ) ) {
+				$settings['attribution'] = 'on';
+			} else {
+				unset( $settings['attribution'] );
 			}
 			if ( isset( $_POST['business_id'] ) ) {
 				$settings['business_id'] = sanitize_text_field( $_POST['business_id'] );
