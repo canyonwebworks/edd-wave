@@ -48,6 +48,11 @@ final class EDDWave {
 	 */
 	private function load(): void {
 
+		if ( ! class_exists( 'Easy_Digital_Downloads' ) ) {
+			add_action( 'admin_notices', [ $this, 'edd_wave_edd_required_notice' ] );
+			return;
+		}
+
 		$this->settings = (array) get_option( 'edd_wave', [] );
 
 		require_once EDD_WAVE_PLUGIN_DIR . '/src/Admin.php';
@@ -76,6 +81,17 @@ final class EDDWave {
 		 * Refund.created occurs when a refund is created
 		 */
 		add_action( 'edds_stripe_event_refund.created', [ $this, 'stripe_event_refund_created' ] );
+
+	}
+
+	/**
+	 * Runs on WP `init` hook
+	 *
+	 * @return void
+	 */
+	public function edd_wave_edd_required_notice() {
+
+		echo '<div class="error"><p>The EDD Wave plugin requires Easy Digital Downloads be installed and activated.</p></div>'; // Not translation-ready
 
 	}
 

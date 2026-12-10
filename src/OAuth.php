@@ -312,7 +312,7 @@ class OAuth {
 	private function get_client_secret(): string {
 
 		// Allow runtime injection (AWS Secrets Manager, Vault, custom code)
-		$filtered = apply_filters( 'edd_wave_keys', '' );
+		$filtered = apply_filters( 'edd_wave_client_secret', '' );
 		if ( is_string( $filtered ) && '' !== $filtered ) {
 			return $filtered;
 		}

@@ -94,7 +94,7 @@ class Admin {
 	 */
 	public function admin_menu(): void {
 
-		if ( 'on' === $this->settings['main_menu_icon'] ) {
+        if ( isset( $this->settings['main_menu_icon'] ) && 'on' === $this->settings['main_menu_icon'] ) {
 			// Being cute but also stealing the Wave Apps icon
 			add_menu_page( 'EDD Wave', 'EDD Wave', 'edit_posts', 'edd-wave', [ $this, 'options_page' ], self::WAVE_ICON, '151' );
 

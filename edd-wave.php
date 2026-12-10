@@ -31,11 +31,7 @@
 
 defined( 'ABSPATH' ) || exit; // Exit if accessed directly... or just not in WP
 
-if ( ! class_exists( 'Easy_Digital_Downloads' ) ) {
-	add_action( 'admin_notices', 'edd_wave_edd_required_notice' );
-	edd_debug_log( 'EDD + Wave error: This plugin requires Easy Digital Downloads be installed and activated.' );
-	return;
-}
+
 
 if ( ! defined( 'EDD_WAVE_PLUGIN_FILE' ) ) {
 	define( 'EDD_WAVE_PLUGIN_FILE', __FILE__ );
@@ -50,6 +46,7 @@ if ( ! defined( 'EDD_WAVE_VERSION' ) ) {
 }
 
 function eddwave() {
+
 	// Include the main PDF Ink class
 	if ( ! class_exists( \CanyonWebworks\EDDWave\EDDWave::class, false ) ) {
 		include_once __DIR__ . '/src/EDDWave.php';
@@ -57,7 +54,3 @@ function eddwave() {
 	return \CanyonWebworks\EDDWave\EDDWave::instance();
 }
 add_action( 'plugins_loaded', 'eddwave' );
-
-function edd_wave_edd_required_notice() {
-	echo '<div class="error"><p>The EDD Wave plugin requires Easy Digital Downloads be installed and activated.</p></div>'; // Not translation-ready
-}
