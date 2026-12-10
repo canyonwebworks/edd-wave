@@ -54,6 +54,8 @@ class OAuth {
 			return;
 		}
 
+		check_admin_referer( 'edd_wave_connect', 'nonce' );
+
 		$oauth_url = $this->get_authorization_url();
 
 		if ( ! empty( $oauth_url ) ) {
