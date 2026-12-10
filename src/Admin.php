@@ -1,47 +1,46 @@
 <?php
 
-namespace CanyonWebworks\EDDWave\Classes;
+namespace CanyonWebworks\EDDWave;
 
 defined( 'ABSPATH' ) || exit; // Exit if accessed directly
 
-class Settings {
+class Admin {
 
-	private $settings;
+	private ?array $settings;
+
+    private const WAVE_ICON = 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPCEtLSBHZW5lcmF0b3I6IEFkb2JlIElsbHVzdHJhdG9yIDI3LjIuMCwgU1ZHIEV4cG9ydCBQbHVnLUluIC4gU1ZHIFZlcnNpb246IDYuMDAgQnVpbGQgMCkgIC0tPgo8c3ZnIHZlcnNpb249IjEuMSIgaWQ9IkxheWVyXzEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHg9IjBweCIgeT0iMHB4IgoJIHZpZXdCb3g9IjAgMCA0MiA0MiIgc3R5bGU9ImVuYWJsZS1iYWNrZ3JvdW5kOm5ldyAwIDAgNDIgNDI7IiB4bWw6c3BhY2U9InByZXNlcnZlIj4KPHN0eWxlIHR5cGU9InRleHQvY3NzIj4KCS5zdDB7ZmlsbC1ydWxlOmV2ZW5vZGQ7Y2xpcC1ydWxlOmV2ZW5vZGQ7ZmlsbDojMDg0Rjk5O30KCS5zdDF7ZmlsbC1ydWxlOmV2ZW5vZGQ7Y2xpcC1ydWxlOmV2ZW5vZGQ7ZmlsbDojNUVCN0ZGO30KCS5zdDJ7ZmlsbC1ydWxlOmV2ZW5vZGQ7Y2xpcC1ydWxlOmV2ZW5vZGQ7ZmlsbDojMTQ3OUZCO30KPC9zdHlsZT4KPHBhdGggY2xhc3M9InN0MCIgZD0iTTQsMzFjMi40LDAuOCw0LjktMC41LDUuNy0yLjdsMi43LTguN2MwLjctMi4yLTAuNi00LjctMy01LjVMOS4yLDE0Yy0yLjQtMC44LTQuOSwwLjUtNS43LDIuN2wtMi43LDguNwoJYy0wLjcsMi4yLDAuNiw0LjcsMyw1LjVMNCwzMXoiLz4KPHBhdGggY2xhc3M9InN0MSIgZD0iTTMyLjUsNi4xQzMzLDQuOSwzNCwzLjksMzUuMSwzLjRjMC4xLDAsMC4xLTAuMSwwLjItMC4xYzAsMCwwLjEsMCwwLjEsMGMwLjktMC40LDEuOS0wLjQsMi45LTAuMWwwLjIsMC4xCgljMi40LDAuOCwzLjcsMy41LDIuOCw2YzAsMC02LjUsMjIuMS02LjUsMjIuMWMtMS43LDUuMS03LjEsNy43LTExLjgsNi40YzAsMC0xLjMtMC40LTEuOC0wLjdDMjUuOCwzNi4xLDMxLjYsOC4zLDMyLjUsNi4xeiIvPgo8cGF0aCBjbGFzcz0ic3QyIiBkPSJNNC44LDMzLjljMSwwLjMsMiwwLjMsMywwLjFjMC4yLDAsMC4zLTAuMSwwLjUtMC4xYzEuOS0wLjYsMy42LTIuMiw0LjMtNC4zbDUuMS0xNi44YzAuOC0yLjYsMy41LTQsNS44LTMuMwoJbDAuMiwwLjFjMi40LDAuOCwzLjcsMy41LDIuOCw2YzAsMC00LjgsMTUuOS01LjUsMTcuM2MtNC45LDktMTQuMiw0LjYtMTYuOSwwLjhjMC4yLDAuMSwwLjMsMC4xLDAuNSwwLjJMNC44LDMzLjl6Ii8+Cjwvc3ZnPgo=';
 
 	/**
 	 * Constructor
 	 */
 	public function __construct() {
 
-		$this->settings = get_option( 'edd_wave', [] );
-
-		// Add link to EDD Wave settings from WP plugins page
-		add_filter( 'plugin_action_links_edd-wave/edd-wave.php', [ $this, 'add_settings_link' ] );
-
-		// Add link to EDD Wave settings from the admin menu
-		// add_action( 'admin_menu', [ $this, 'admin_menu' ] );
-
-		// Add link to EDD Wave settings from the EDD "Downloads" admin submenu
-		add_action( 'admin_menu', [ $this, 'admin_submenu' ] );
+		$this->settings = (array) get_option( 'edd_wave', [] );
 
 		// Enqueue JavaScript that runs the admin settings mapped tables
-		add_action( 'admin_enqueue_scripts', [ $this, 'admin_enqueue_scripts' ], 10 );
+		add_action( 'admin_enqueue_scripts',                        [ $this, 'admin_enqueue_scripts' ] );
+
+		// Add link to EDD Wave settings from WP plugins page
+		add_filter( 'plugin_action_links_edd-wave/edd-wave.php',    [ $this, 'add_settings_link' ] );
+
+		add_filter( 'edd_settings_page_title',                      [ $this, 'edd_settings_page_title' ], 11, 3 );
+
+		// Add link to EDD Wave settings from the WP menu
+		add_action( 'admin_menu',                                   [ $this, 'admin_menu' ] );
 
 		// Save settings. Admin-side post including action value "edd_wave_settings" fires this hook
-		add_action( 'admin_post_edd_wave_settings', [ $this, 'save_settings' ] );
-
-		add_filter( 'edd_settings_page_title', [ $this, 'edd_settings_page_title' ], 10, 3 );
+		add_action( 'admin_post_edd_wave_settings',                 [ $this, 'save_settings' ] );
 
 	}
 
 	/**
-	 * Enqueue admin-end scripts
+	 * Enqueue admin-end EDD Wave JS & CSS
 	 *
 	 * @param string $hook
 	 */
-	public function admin_enqueue_scripts( $hook ) {
+	public function admin_enqueue_scripts( $hook ): void {
 
-		if ( 'download_page_wave-edd' !== $hook && 'toplevel_page_edd-wave' !== $hook ) {
+		if ( 'toplevel_page_edd-wave' !== $hook && 'download_page_edd-wave' !== $hook ) {
 			return;
 		}
 
@@ -56,64 +55,76 @@ class Settings {
 	 * Add settings link to WP plugin listing
 	 *
 	 * @param array $links
+	 *
 	 * @return array
 	 */
-	public function add_settings_link( $links ) {
+	public function add_settings_link( array $links ): array {
 
 		$action_links = [
-			'settings' => '<a href="' . admin_url( 'edit.php?post_type=download&page=wave-edd' ) . '" aria-label="' . esc_attr__( 'View EDD Wave settings', 'edd-wave' ) . '">' . esc_html__( 'Settings', 'edd-wave' ) . '</a>',
+			'settings' => '<a href="' . admin_url( 'admin.php?page=edd-wave' ) . '" aria-label="' . esc_attr__( 'View EDD Wave settings', 'edd-wave' ) . '">' . esc_html__( 'Settings', 'edd-wave' ) . '</a>',
 		];
 		return array_merge( $action_links, $links );
 
 	}
 
 	/**
-	 * Add settings to the WP Admin menu (under Settings)
+	 * Filter the EDD Settings Page title, otherwise it's fugly
 	 *
-	 * @return void
+	 * @param string $page_title
+	 * @param string $current_page
+	 * @param bool $is_single_view
+	 *
+	 * @return mixed
 	 */
-	public function admin_menu() {
+	public function edd_settings_page_title( string $page_title, string $current_page, bool $is_single_view ) {
 
-		// Being cute but also stealing the Wave Apps icon
-		$wiz_icon = 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPCEtLSBHZW5lcmF0b3I6IEFkb2JlIElsbHVzdHJhdG9yIDI3LjIuMCwgU1ZHIEV4cG9ydCBQbHVnLUluIC4gU1ZHIFZlcnNpb246IDYuMDAgQnVpbGQgMCkgIC0tPgo8c3ZnIHZlcnNpb249IjEuMSIgaWQ9IkxheWVyXzEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHg9IjBweCIgeT0iMHB4IgoJIHZpZXdCb3g9IjAgMCA0MiA0MiIgc3R5bGU9ImVuYWJsZS1iYWNrZ3JvdW5kOm5ldyAwIDAgNDIgNDI7IiB4bWw6c3BhY2U9InByZXNlcnZlIj4KPHN0eWxlIHR5cGU9InRleHQvY3NzIj4KCS5zdDB7ZmlsbC1ydWxlOmV2ZW5vZGQ7Y2xpcC1ydWxlOmV2ZW5vZGQ7ZmlsbDojMDg0Rjk5O30KCS5zdDF7ZmlsbC1ydWxlOmV2ZW5vZGQ7Y2xpcC1ydWxlOmV2ZW5vZGQ7ZmlsbDojNUVCN0ZGO30KCS5zdDJ7ZmlsbC1ydWxlOmV2ZW5vZGQ7Y2xpcC1ydWxlOmV2ZW5vZGQ7ZmlsbDojMTQ3OUZCO30KPC9zdHlsZT4KPHBhdGggY2xhc3M9InN0MCIgZD0iTTQsMzFjMi40LDAuOCw0LjktMC41LDUuNy0yLjdsMi43LTguN2MwLjctMi4yLTAuNi00LjctMy01LjVMOS4yLDE0Yy0yLjQtMC44LTQuOSwwLjUtNS43LDIuN2wtMi43LDguNwoJYy0wLjcsMi4yLDAuNiw0LjcsMyw1LjVMNCwzMXoiLz4KPHBhdGggY2xhc3M9InN0MSIgZD0iTTMyLjUsNi4xQzMzLDQuOSwzNCwzLjksMzUuMSwzLjRjMC4xLDAsMC4xLTAuMSwwLjItMC4xYzAsMCwwLjEsMCwwLjEsMGMwLjktMC40LDEuOS0wLjQsMi45LTAuMWwwLjIsMC4xCgljMi40LDAuOCwzLjcsMy41LDIuOCw2YzAsMC02LjUsMjIuMS02LjUsMjIuMWMtMS43LDUuMS03LjEsNy43LTExLjgsNi40YzAsMC0xLjMtMC40LTEuOC0wLjdDMjUuOCwzNi4xLDMxLjYsOC4zLDMyLjUsNi4xeiIvPgo8cGF0aCBjbGFzcz0ic3QyIiBkPSJNNC44LDMzLjljMSwwLjMsMiwwLjMsMywwLjFjMC4yLDAsMC4zLTAuMSwwLjUtMC4xYzEuOS0wLjYsMy42LTIuMiw0LjMtNC4zbDUuMS0xNi44YzAuOC0yLjYsMy41LTQsNS44LTMuMwoJbDAuMiwwLjFjMi40LDAuOCwzLjcsMy41LDIuOCw2YzAsMC00LjgsMTUuOS01LjUsMTcuM2MtNC45LDktMTQuMiw0LjYtMTYuOSwwLjhjMC4yLDAuMSwwLjMsMC4xLDAuNSwwLjJMNC44LDMzLjl6Ii8+Cjwvc3ZnPgo=';
-
-		add_menu_page( 'EDD Wave', 'EDD Wave', 'edit_posts', 'edd-wave', [ $this, 'options_page' ], $wiz_icon, '151' );
+		if ( 'edd-wave' === $current_page ) {
+			return 'Wave Apps Integration for EDD, by Canyon Webworks, LLC';
+		}
+		return $page_title;
 
 	}
 
 	/**
 	 * Add settings to the WP Admin menu (under EDD "Download" Settings)
+	 * - or -
+	 * Add settings to the WP Admin menu (under Settings)
 	 *
 	 * @return void
 	 */
-	public function admin_submenu() {
+	public function admin_menu(): void {
 
-		add_submenu_page(
-			'edit.php?post_type=download',
-			'EDD + Wave',
-			'Wave',
-			'manage_shop_settings',
-			'wave-edd',
-			[ $this, 'options_page' ],
-			10
-		);
+		if ( 'on' === $this->settings['main_menu_icon'] ) {
+			// Being cute but also stealing the Wave Apps icon
+			add_menu_page( 'EDD Wave', 'EDD Wave', 'edit_posts', 'edd-wave', [ $this, 'options_page' ], self::WAVE_ICON, '151' );
 
+		} else {
+			add_submenu_page(
+				'edit.php?post_type=download',
+				'EDD + Wave',
+				'Wave',
+				'manage_shop_settings',
+				'edd-wave',
+				[ $this, 'options_page' ],
+				10
+			);
+		}
 	}
 
 	/**
-	 * Output a Wordpress settings page
+	 * Output a WordPress settings page
 	 *
 	 * @return void
 	 */
-	public function options_page() { ?>
+	public function options_page(): void { ?>
 
 		<div class="wrap">
-			<h1>EDD Wave Settings</h1>
+			<!-- EDD already injects a <h1> on the page so we don't want to do it again -->
 
 			<div class="white-bx-rnd">
 				<p><?php echo sprintf( __( 'Don\'t know where to start? <a href="%s" target="_blank" rel="noopener">Start with a Wave account and API Application</a>', 'edd-wave' ), 'https://developer.waveapps.com/hc/en-us/articles/360020948171-Create-a-Wave-Account-and-Test-Businesses' ); ?>.</p>
 
-				<p>Also: <em>please</em> make a <a href="https://paypal.me/canyonwebworks" target="_blank" rel="noopener">$1-5 donation to Canyon Webworks</a> to support this work.</p>
+				<p><em>Please</em> make a <a href="https://paypal.me/canyonwebworks" target="_blank" rel="noopener">$1-5 donation to Canyon Webworks</a> to support EDD Wave plugin maintenance & growth. <?php esc_html_e( 'Thank you for supporting Indy WP development and woman-owned small business.', 'edd-wave' ); ?></p>
 			</div>
 
 			<form id="edd-wave-settings-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" novalidate>
@@ -124,17 +135,16 @@ class Settings {
 					<h2>Authentication</h2>
 					<div style="column-gap:2em;display:flex;flex-wrap:wrap;justify-content:space-between;">
 						<div class="white-bx-rnd" style="flex: 1 1 0">
-							<?php
-							$client_id = $this->settings['client_id'] ?? ''; ?>
+							<?php $client_id = $this->settings['client_id'] ?? ''; ?>
 							<p>
 								<label for="client_id"><strong>Wave Client ID</strong></label><br />
-								<input id="client_id" type="text" class="regular-text ltr" name="client_id" value="<?php esc_attr_e( $client_id ) ?? ''; ?>">
+								<input id="client_id" type="text" class="regular-text ltr" name="client_id" value="<?php echo esc_attr( $client_id ) ?? ''; ?>">
 							</p>
 
 							<?php $client_secret = $this->settings['client_secret'] ?? ''; ?>
 							<p>
 								<label for="client_secret"><strong>Wave Client Secret</strong></label><br />
-								<input id="client_secret" type="text" class="regular-text ltr" name="client_secret" value="<?php esc_attr_e( $client_secret ) ?? ''; ?>">
+								<input id="client_secret" type="text" class="regular-text ltr" name="client_secret" value="<?php echo esc_attr( $client_secret ) ?? ''; ?>">
 							</p>
 
 							<a href="<?php echo admin_url('admin-post.php?action=edd_wave_oauth_connect&nonce=' . wp_create_nonce( 'edd_wave_connect' ) ); ?>" class="button button-primary">
@@ -145,7 +155,7 @@ class Settings {
 							</p>
 						</div>
 
-						<div style="flex: 1 1 0">
+						<div id="full-access-token">
 
 							<?php if ( isset( $this->settings['api_key'] ) ) {
 								$this->settings['full_access_token'] = $this->settings['api_key'];
@@ -156,9 +166,10 @@ class Settings {
 							$full_access_token = $this->settings['full_access_token'] ?? ''; ?>
 							<p>
 								<label for="full_access_token"><strong>Wave Full Access Token</strong></label><br />
-								<input id="full_access_token" type="text" class="regular-text ltr" name="full_access_token" value="<?php esc_attr_e( $full_access_token ) ?? ''; ?>">
-								<br><?php esc_html_e( 'It is not secure and therefore inadvisable to use a full access key except in a development environment.', 'edd-wave' ); ?>
-								<br><?php esc_html_e( 'This option might benefit users without a paid Wave account, but Canyon Webworks assumes no responsibility for consequences of saving and using a Full Access Token here.', 'edd-wave' ); ?> <?php esc_html_e( 'Please use a Wave Client ID + Client Secret instead.', 'edd-wave' ); ?>
+								<input id="full_access_token" type="text" class="regular-text ltr" name="full_access_token" value="<?php echo esc_attr( $full_access_token ) ?? ''; ?>">
+								<br><p><?php esc_html_e( 'It is not secure and therefore inadvisable to use a full access token except in a development environment.', 'edd-wave' ); ?></p>
+								<p><?php esc_html_e( 'There are provisions built into EDD Wave for storing your full access token in an environment variable (`EDD_WAVE_FULL_ACCESS_TOKEN`), or passing it thru a filter (`edd_wave_full_access_token`), so PLEASE do that instead of entering/saving it here.', 'edd-wave' ); ?></p>
+								<p>&#8592; <?php esc_html_e( 'Please use a Wave Client ID + Client Secret instead.', 'edd-wave' ); ?>
 							</p>
 
 						</div>
@@ -171,11 +182,10 @@ class Settings {
 				</fieldset>
 
 				<?php if ( empty( $full_access_token ) && empty( $client_id ) && empty( $client_secret ) ) { ?>
-				<!-- </form>
-			</div> -->
-				<?php // return;
-				}
 
+				<?php }
+
+				$this->output_housekeeping_settings();
 				$this->output_business_account_select();
 				$this->output_income_account_selects();
 				$this->output_product_mapping_table();
@@ -189,7 +199,29 @@ class Settings {
 
 	<?php }
 
-	protected function output_business_account_select() { ?>
+	/**
+	 * @return void
+	 */
+	private function output_housekeeping_settings() { ?>
+
+		<h2>Housekeeping</h2>
+		<fieldset>
+			<p>
+				<strong>Leave No Trace</strong> 🐬<br>
+				<input id="lnt" type="checkbox" name="lnt" value="on" <?php checked( ( $this->settings['lnt'] ?? '' ), 'on' ); ?>> <label for="lnt">Check this and all EDD Wave settings will be destroyed when the plugin is deactivated.</label>
+			</p>
+			<p>
+				<strong>Icon in Main Menu</strong> <i class="wave-icon" style="background-image: url( <?php echo self::WAVE_ICON; ?> ) !important;" aria-hidden="true"></i><br>
+				<input id="main_menu_icon" type="checkbox" name="main_menu_icon" value="on" <?php checked( ( $this->settings['main_menu_icon'] ?? '' ), 'on' ); ?>> <label for="main_menu_icon"><?php esc_html_e( 'Make the EDD Wave icon more visible by moving it to the main WP menu.', 'edd-wave' ); ?></label>
+			</p>
+			<p>
+				<strong>Thank You</strong> 🤲🏼<br>
+				<input id="attribution" type="checkbox" <?php checked( ( $this->settings['main_menu_icon'] ?? '' ), 'on' );?>> <label for="attribution"><?php echo sprintf( __( 'I %1sdonated a couple dollars to the software developer%2s whose work makes my life easier.', 'edd-wave' ), '<a href="https://paypal.me/canyonwebworks" target="_blank" rel="noopener">', '</a>' ); ?></label>
+			</p>
+		</fieldset>
+
+	<?php }
+	private function output_business_account_select() { ?>
 
 		<h2>Business Account</h2>
 
@@ -198,8 +230,8 @@ class Settings {
 		if ( ! $businesses || isset( $businesses['errors'] ) ) { ?>
 			<div>
 				<?php esc_html_e( 'Error fetching businesses for this token: ', 'edd-wave' ); ?>
-				<strong><?php esc_html_e( $businesses['errors'][0]['message'] ); ?> </strong>
-				<br><?php esc_html_e( 'Verify you are authenticated for this domain, and try re-loading the page', 'edd-wave' );
+				<strong><?php echo esc_html( $businesses['errors'][0]['message'] ); ?> </strong>
+				<br><?php esc_html_e( 'Verify your token is correct, valid for this domain, and try re-loading the page', 'edd-wave' );
 				submit_button( null, '', 'edd-wave-submit' ); ?>
 			</div>
 			<?php return;
@@ -238,7 +270,7 @@ class Settings {
 			<p>
 				<?php if ( isset( $wave_asset_accounts['errors'] ) ) {
 					esc_html_e( 'Error fetching Wave income accounts: ', 'edd-wave' ); ?>
-					<strong><?php esc_html_e( $wave_asset_accounts['errors'][0]['message'] ); ?> </strong>
+					<strong><?php echo esc_html( $wave_asset_accounts['errors'][0]['message'] ); ?> </strong>
 					<br><?php esc_html_e( 'Verify you have selected the correct Wave business account above and try re-loading the page.', 'edd-wave' ); ?>
 					<?php submit_button( null, '', 'edd-wave-submit' );
 				} else {
@@ -413,7 +445,7 @@ class Settings {
 
 		<?php $expense_accounts = eddwave()->get_wave_accounts( 'EXPENSE' );
 		if ( ! isset( $expense_accounts['data']['business']['accounts']['edges'] )
-			|| ! is_array( $expense_accounts['data']['business']['accounts']['edges'] )
+			 || ! is_array( $expense_accounts['data']['business']['accounts']['edges'] )
 		) {
 			esc_html_e( 'You must be connected to Wave API to retrieve expenses.', 'edd-wave' );
 			return;
@@ -446,7 +478,7 @@ class Settings {
 				?>
 
 				<tr id="edd-wave-row">
-					<td class="edd-wave-local-value"><?php esc_html_e( 'Discounts', 'edd-wave' ); ?><input type="hidden" name="expense_discounts" value="<?php esc_attr_e( $expense_discounts ); ?>"></td>
+					<td class="edd-wave-local-value"><?php esc_html_e( 'Discounts', 'edd-wave' ); ?><input type="hidden" name="expense_discounts" value="<?php echo esc_attr( $expense_discounts ); ?>"></td>
 					<td><span class="dashicons dashicons-arrow-right-alt"></span></td>
 					<?php
 					echo '<td class="edd-wave-remote-value">';
@@ -464,7 +496,7 @@ class Settings {
 					?>
 
 					<tr id="edd-wave-row">
-						<td class="edd-wave-local-value"><?php esc_html_e( 'Stripe Merchant Account Fees', 'edd-wave' ); ?><input type="hidden" name="stripe_fees_account_id" value="<?php esc_attr_e( $stripe_fees_account_id ); ?>"></td>
+						<td class="edd-wave-local-value"><?php esc_html_e( 'Stripe Merchant Account Fees', 'edd-wave' ); ?><input type="hidden" name="stripe_fees_account_id" value="<?php echo esc_attr( $stripe_fees_account_id ); ?>"></td>
 						<td><span class="dashicons dashicons-arrow-right-alt"></span></td>
 						<?php
 						echo '<td class="edd-wave-remote-value">';
@@ -476,7 +508,7 @@ class Settings {
 					</tr>
 
 					<tr id="edd-wave-row">
-						<td class="edd-wave-local-value">Refunds<input type="hidden" name="stripe_refund_account_id" value="<?php esc_attr_e( $stripe_refund_account_id ); ?>"></td>
+						<td class="edd-wave-local-value">Refunds<input type="hidden" name="stripe_refund_account_id" value="<?php echo esc_attr( $stripe_refund_account_id ); ?>"></td>
 						<td><span class="dashicons dashicons-arrow-right-alt"></span></td>
 						<?php
 						echo '<td class="edd-wave-remote-value">';
@@ -494,7 +526,7 @@ class Settings {
 					?>
 
 					<tr id="edd-wave-row">
-						<td class="edd-wave-local-value"><?php esc_html_e( 'PayPal Merchant Account Fees', 'edd-wave' ); ?><input type="hidden" name="paypal_fees_account_id" value="<?php esc_attr_e( $paypal_fees_account_id ); ?>"></td>
+						<td class="edd-wave-local-value"><?php esc_html_e( 'PayPal Merchant Account Fees', 'edd-wave' ); ?><input type="hidden" name="paypal_fees_account_id" value="<?php echo esc_attr( $paypal_fees_account_id ); ?>"></td>
 						<td><span class="dashicons dashicons-arrow-right-alt"></span></td>
 						<?php
 						echo '<td class="edd-wave-remote-value">';
@@ -542,7 +574,7 @@ class Settings {
 					$option_html_output .= '<option value="' . $edge['node']['id'] . '">' . $edge['node']['name'] . '</option>';
 				}
 				$liability_account_id = $this->settings['tax_liability'] ?? $default_account; ?>
-				<select name="liability_select" class="edd-wave-select" data-selected="<?php esc_attr_e( $liability_account_id ); ?>">
+				<select name="liability_select" class="edd-wave-select" data-selected="<?php echo esc_attr( $liability_account_id ); ?>">
 					<?php echo $option_html_output; ?>
 				</select>
 			</div>
@@ -553,7 +585,7 @@ class Settings {
 	 * Save EDD Wave admin settings
 	 *
 	 */
-	public function save_settings() {
+	public function save_settings(): void {
 
 		// Quick nonce check
 		if ( ! wp_verify_nonce( $_POST['edd_wave_settings_nonce'], 'edd-wave-settings' ) ) {
@@ -566,6 +598,21 @@ class Settings {
 			// Get existing settings
 			$settings = get_option( 'edd_wave', [] );
 
+			if ( isset( $_POST['lnt'] ) ) {
+				$settings['lnt'] = 'on';
+			} else {
+				unset( $settings['lnt'] );
+			}
+			if ( isset( $_POST['main_menu_icon'] ) ) {
+				$settings['main_menu_icon'] = 'on';
+			} else {
+				unset( $settings['main_menu_icon'] );
+			}
+			if ( isset( $_POST['attribution'] ) ) {
+				$settings['attribution'] = 'on';
+			} else {
+				unset( $settings['attribution'] );
+			}
 			if ( isset( $_POST['business_id'] ) ) {
 				$settings['business_id'] = sanitize_text_field( $_POST['business_id'] );
 			}
@@ -635,17 +682,8 @@ class Settings {
 			update_option( 'edd_wave', $settings, false );
 
 		}
-		wp_safe_redirect( admin_url( 'edit.php?post_type=download&page=wave-edd' ) );
+		wp_safe_redirect( admin_url( 'admin.php?page=edd-wave' ) );
 		exit;
-
-	}
-
-	public function edd_settings_page_title( $page_title, $current_page, $is_single_view ) {
-
-		if ( 'Wave-edd' === $page_title ) {
-			$page_title = 'Wave + EDD Settings';
-		}
-		return $page_title;
 
 	}
 

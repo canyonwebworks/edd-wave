@@ -1,10 +1,9 @@
-2.0 - June 2026
- * Use Stripe webhooks charge.updated to gather balance_transaction instead of edds_payment_complete - for more reliability
+3.0 - 10 December 2026
+ * Use Stripe webhooks charge.updated to gather balance_transaction instead of edds_payment_complete for more reliability
  * Add provisional Stripe refund handling
  * Add provisional EDD Multi Currency compatibility
  * Namespacing update
- * Security review
- * Translation-ready
+ * Security: Allow for storage of keys in .env or pass thru filters
 
 1.14 - Jan 2024
  * Better Stripe support

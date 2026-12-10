@@ -1,12 +1,13 @@
 <?php
 /**
  * Plugin Name: Wave + Easy Digital Downloads
- * Description: This helpful bookkeeping WP plugin moves a successful EDD purchase into Wave Apps accounting, with an entry under Accounting -> Transactions.
+ * Description: A helpful bookkeeping plugin that moves a successful EDD purchase into Wave Apps accounting, with a payment entry under Accounting -> Transactions.
  *
- * Version: 2.0
+ * Version: 3.0
+ * Requires PHP: 8.0
  * Author: Canyon Webworks
+ * Author URI: https://canyonwebworks.com
  * Text Domain: edd-wave
- * Domain Path: /lang
  *
  * Easy Digital Downloads Wave
  * Copyright: (c) 2022-2026 Canyon Webworks
@@ -28,7 +29,7 @@
  * License URI: http://www.gnu.org/licenses/gpl-3.0.html
  */
 
-defined( 'ABSPATH' ) || exit; // Exit if accessed directly
+defined( 'ABSPATH' ) || exit; // Exit if accessed directly... or just not in WP
 
 if ( ! class_exists( 'Easy_Digital_Downloads' ) ) {
 	add_action( 'admin_notices', 'edd_wave_edd_required_notice' );
@@ -45,18 +46,18 @@ if ( ! defined( 'EDD_WAVE_PLUGIN_DIR' ) ) {
 }
 
 if ( ! defined( 'EDD_WAVE_VERSION' ) ) {
-	define( 'EDD_WAVE_VERSION', '2.0' );
+	define( 'EDD_WAVE_VERSION', '3.0' );
 }
 
 function eddwave() {
 	// Include the main PDF Ink class
-	if ( ! class_exists( \CanyonWebworks\EDDWave\Classes\EDDWave::class, false ) ) {
-		include_once __DIR__ . '/Classes/EDDWave.php';
+	if ( ! class_exists( \CanyonWebworks\EDDWave\EDDWave::class, false ) ) {
+		include_once __DIR__ . '/src/EDDWave.php';
 	}
-	return \CanyonWebworks\EDDWave\Classes\EDDWave::instance();
+	return \CanyonWebworks\EDDWave\EDDWave::instance();
 }
 add_action( 'plugins_loaded', 'eddwave' );
 
 function edd_wave_edd_required_notice() {
-	echo '<div class="error"><p>' . esc_html__( 'The EDD Wave plugin requires Easy Digital Downloads be installed and activated.', 'edd-wave' ) . '</p></div>';
+	echo '<div class="error"><p>The EDD Wave plugin requires Easy Digital Downloads be installed and activated.</p></div>'; // Not translation-ready
 }
