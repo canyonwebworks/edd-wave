@@ -2,13 +2,13 @@
 
 namespace CanyonWebworks\EDDWave;
 
-defined( 'ABSPATH' ) || exit; // Exit if accessed directly
+defined( 'ABSPATH' ) || exit;
 
 class Admin {
 
 	private ?array $settings;
 
-    private const WAVE_ICON = 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPCEtLSBHZW5lcmF0b3I6IEFkb2JlIElsbHVzdHJhdG9yIDI3LjIuMCwgU1ZHIEV4cG9ydCBQbHVnLUluIC4gU1ZHIFZlcnNpb246IDYuMDAgQnVpbGQgMCkgIC0tPgo8c3ZnIHZlcnNpb249IjEuMSIgaWQ9IkxheWVyXzEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHg9IjBweCIgeT0iMHB4IgoJIHZpZXdCb3g9IjAgMCA0MiA0MiIgc3R5bGU9ImVuYWJsZS1iYWNrZ3JvdW5kOm5ldyAwIDAgNDIgNDI7IiB4bWw6c3BhY2U9InByZXNlcnZlIj4KPHN0eWxlIHR5cGU9InRleHQvY3NzIj4KCS5zdDB7ZmlsbC1ydWxlOmV2ZW5vZGQ7Y2xpcC1ydWxlOmV2ZW5vZGQ7ZmlsbDojMDg0Rjk5O30KCS5zdDF7ZmlsbC1ydWxlOmV2ZW5vZGQ7Y2xpcC1ydWxlOmV2ZW5vZGQ7ZmlsbDojNUVCN0ZGO30KCS5zdDJ7ZmlsbC1ydWxlOmV2ZW5vZGQ7Y2xpcC1ydWxlOmV2ZW5vZGQ7ZmlsbDojMTQ3OUZCO30KPC9zdHlsZT4KPHBhdGggY2xhc3M9InN0MCIgZD0iTTQsMzFjMi40LDAuOCw0LjktMC41LDUuNy0yLjdsMi43LTguN2MwLjctMi4yLTAuNi00LjctMy01LjVMOS4yLDE0Yy0yLjQtMC44LTQuOSwwLjUtNS43LDIuN2wtMi43LDguNwoJYy0wLjcsMi4yLDAuNiw0LjcsMyw1LjVMNCwzMXoiLz4KPHBhdGggY2xhc3M9InN0MSIgZD0iTTMyLjUsNi4xQzMzLDQuOSwzNCwzLjksMzUuMSwzLjRjMC4xLDAsMC4xLTAuMSwwLjItMC4xYzAsMCwwLjEsMCwwLjEsMGMwLjktMC40LDEuOS0wLjQsMi45LTAuMWwwLjIsMC4xCgljMi40LDAuOCwzLjcsMy41LDIuOCw2YzAsMC02LjUsMjIuMS02LjUsMjIuMWMtMS43LDUuMS03LjEsNy43LTExLjgsNi40YzAsMC0xLjMtMC40LTEuOC0wLjdDMjUuOCwzNi4xLDMxLjYsOC4zLDMyLjUsNi4xeiIvPgo8cGF0aCBjbGFzcz0ic3QyIiBkPSJNNC44LDMzLjljMSwwLjMsMiwwLjMsMywwLjFjMC4yLDAsMC4zLTAuMSwwLjUtMC4xYzEuOS0wLjYsMy42LTIuMiw0LjMtNC4zbDUuMS0xNi44YzAuOC0yLjYsMy41LTQsNS44LTMuMwoJbDAuMiwwLjFjMi40LDAuOCwzLjcsMy41LDIuOCw2YzAsMC00LjgsMTUuOS01LjUsMTcuM2MtNC45LDktMTQuMiw0LjYtMTYuOSwwLjhjMC4yLDAuMSwwLjMsMC4xLDAuNSwwLjJMNC44LDMzLjl6Ii8+Cjwvc3ZnPgo=';
+	private const WAVE_ICON = 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPCEtLSBHZW5lcmF0b3I6IEFkb2JlIElsbHVzdHJhdG9yIDI3LjIuMCwgU1ZHIEV4cG9ydCBQbHVnLUluIC4gU1ZHIFZlcnNpb246IDYuMDAgQnVpbGQgMCkgIC0tPgo8c3ZnIHZlcnNpb249IjEuMSIgaWQ9IkxheWVyXzEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHg9IjBweCIgeT0iMHB4IgoJIHZpZXdCb3g9IjAgMCA0MiA0MiIgc3R5bGU9ImVuYWJsZS1iYWNrZ3JvdW5kOm5ldyAwIDAgNDIgNDI7IiB4bWw6c3BhY2U9InByZXNlcnZlIj4KPHN0eWxlIHR5cGU9InRleHQvY3NzIj4KCS5zdDB7ZmlsbC1ydWxlOmV2ZW5vZGQ7Y2xpcC1ydWxlOmV2ZW5vZGQ7ZmlsbDojMDg0Rjk5O30KCS5zdDF7ZmlsbC1ydWxlOmV2ZW5vZGQ7Y2xpcC1ydWxlOmV2ZW5vZGQ7ZmlsbDojNUVCN0ZGO30KCS5zdDJ7ZmlsbC1ydWxlOmV2ZW5vZGQ7Y2xpcC1ydWxlOmV2ZW5vZGQ7ZmlsbDojMTQ3OUZCO30KPC9zdHlsZT4KPHBhdGggY2xhc3M9InN0MCIgZD0iTTQsMzFjMi40LDAuOCw0LjktMC41LDUuNy0yLjdsMi43LTguN2MwLjctMi4yLTAuNi00LjctMy01LjVMOS4yLDE0Yy0yLjQtMC44LTQuOSwwLjUtNS43LDIuN2wtMi43LDguNwoJYy0wLjcsMi4yLDAuNiw0LjcsMyw1LjVMNCwzMXoiLz4KPHBhdGggY2xhc3M9InN0MSIgZD0iTTMyLjUsNi4xQzMzLDQuOSwzNCwzLjksMzUuMSwzLjRjMC4xLDAsMC4xLTAuMSwwLjItMC4xYzAsMCwwLjEsMCwwLjEsMGMwLjktMC40LDEuOS0wLjQsMi45LTAuMWwwLjIsMC4xCgljMi40LDAuOCwzLjcsMy41LDIuOCw2YzAsMC02LjUsMjIuMS02LjUsMjIuMWMtMS43LDUuMS03LjEsNy43LTExLjgsNi40YzAsMC0xLjMtMC40LTEuOC0wLjdDMjUuOCwzNi4xLDMxLjYsOC4zLDMyLjUsNi4xeiIvPgo8cGF0aCBjbGFzcz0ic3QyIiBkPSJNNC44LDMzLjljMSwwLjMsMiwwLjMsMywwLjFjMC4yLDAsMC4zLTAuMSwwLjUtMC4xYzEuOS0wLjYsMy42LTIuMiw0LjMtNC4zbDUuMS0xNi44YzAuOC0yLjYsMy41LTQsNS44LTMuMwoJbDAuMiwwLjFjMi40LDAuOCwzLjcsMy41LDIuOCw2YzAsMC00LjgsMTUuOS01LjUsMTcuM2MtNC45LDktMTQuMiw0LjYtMTYuOSwwLjhjMC4yLDAuMSwwLjMsMC4xLDAuNSwwLjJMNC44LDMzLjl6Ii8+Cjwvc3ZnPgo=';
 
 	/**
 	 * Constructor
@@ -122,13 +122,14 @@ class Admin {
 			<!-- EDD already injects a <h1> on the page so we don't want to do it again -->
 
 			<div class="white-bx-rnd">
-				<p><?php echo sprintf( __( 'Don\'t know where to start? <a href="%s" target="_blank" rel="noopener">Start with a Wave account and API Application</a>', 'edd-wave' ), 'https://developer.waveapps.com/hc/en-us/articles/360020948171-Create-a-Wave-Account-and-Test-Businesses' ); ?>.</p>
+				<p><?php /* translators: 1: Opening link tag. 2: Closing link tag */
+					echo sprintf( esc_html__( 'Don\'t know where to start? %1$1sStart with a Wave account and API Application%2$2s', 'edd-wave' ), '<a href="https://developer.waveapps.com/hc/en-us/articles/360020948171-Create-a-Wave-Account-and-Test-Businesses" target="_blank" rel="noopener">', '</a>' ); ?>.</p>
 
 				<p><em>Please</em> make a <a href="https://paypal.me/canyonwebworks" target="_blank" rel="noopener">$1-5 donation to Canyon Webworks</a> to support EDD Wave plugin maintenance & growth. <?php esc_html_e( 'Thank you for supporting Indy WP development and woman-owned small business.', 'edd-wave' ); ?></p>
 			</div>
 
 			<form id="edd-wave-settings-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" novalidate>
-				<input type="hidden" class="regular-text ltr" name="edd_wave_settings_nonce" value="<?php echo wp_create_nonce( 'edd-wave-settings' ); ?>"/>
+				<input type="hidden" class="regular-text ltr" name="edd_wave_settings_nonce" value="<?php echo esc_attr( wp_create_nonce( 'edd-wave-settings' ) ); ?>"/>
 				<input type="hidden" name="action" value="edd_wave_settings">
 
 				<fieldset>
@@ -147,11 +148,11 @@ class Admin {
 								<input id="client_secret" type="text" class="regular-text ltr" name="client_secret" value="<?php echo esc_attr( $client_secret ) ?? ''; ?>">
 							</p>
 
-							<a href="<?php echo admin_url('admin-post.php?action=edd_wave_oauth_connect&nonce=' . wp_create_nonce( 'edd_wave_connect' ) ); ?>" class="button button-primary">
-								<?php _e( 'Connect to Wave Apps', 'edd-wave' ); ?>
+							<a href="<?php echo esc_url( admin_url('admin-post.php?action=edd_wave_oauth_connect&nonce=' . wp_create_nonce( 'edd_wave_connect' ) ) ); ?>" class="button button-primary">
+								<?php esc_html_e( 'Connect to Wave Apps', 'edd-wave' ); ?>
 							</a>
 							<p class="description">
-								<?php _e('Click to authorize this site with your Wave account.', 'edd-wave'); ?>
+								<?php esc_html_e('Click to authorize this site with your Wave account.', 'edd-wave'); ?>
 							</p>
 						</div>
 
@@ -175,7 +176,7 @@ class Admin {
 						</div>
 					</div>
 					<?php if ( empty( $full_access_token ) && empty( $client_id ) && empty( $client_secret ) ) { ?>
-						<p><?php _e( 'Your Wave Client ID + Wave Client Secret and Wave Full Access Token are empty. We\'ll just assume you\'ve defined your full access token in a safer manner than saving it here.', 'edd-wave' ); ?></p>
+						<p><?php esc_html_e( 'Your Wave Client ID + Wave Client Secret and Wave Full Access Token are empty. We\'ll just assume you\'ve defined your full access token in a safer manner than saving it here.', 'edd-wave' ); ?></p>
 						<?php
 						submit_button( null, '', 'edd-wave-submit' );
 					} ?>
@@ -211,12 +212,12 @@ class Admin {
 				<input id="lnt" type="checkbox" name="lnt" value="on" <?php checked( ( $this->settings['lnt'] ?? '' ), 'on' ); ?>> <label for="lnt">Check this and all EDD Wave settings will be destroyed when the plugin is deactivated.</label>
 			</p>
 			<p>
-				<strong>Icon in Main Menu</strong> <i class="wave-icon" style="background-image: url( <?php echo self::WAVE_ICON; ?> ) !important;" aria-hidden="true"></i><br>
+				<strong>Icon in Main Menu</strong> <i class="wave-icon" style="background-image: url( <?php echo esc_attr( self::WAVE_ICON ); ?> ) !important;" aria-hidden="true"></i><br>
 				<input id="main_menu_icon" type="checkbox" name="main_menu_icon" value="on" <?php checked( ( $this->settings['main_menu_icon'] ?? '' ), 'on' ); ?>> <label for="main_menu_icon"><?php esc_html_e( 'Make the EDD Wave icon more visible by moving it to the main WP menu.', 'edd-wave' ); ?></label>
 			</p>
 			<p>
 				<strong>Thank You</strong> 🤲🏼<br>
-				<input id="attribution" type="checkbox" <?php checked( ( $this->settings['main_menu_icon'] ?? '' ), 'on' );?>> <label for="attribution"><?php echo sprintf( __( 'I %1sdonated a couple dollars to the software developer%2s whose work makes my life easier.', 'edd-wave' ), '<a href="https://paypal.me/canyonwebworks" target="_blank" rel="noopener">', '</a>' ); ?></label>
+				<input id="attribution" type="checkbox" <?php checked( ( $this->settings['main_menu_icon'] ?? '' ), 'on' );?>> <label for="attribution"><?php /* translators: 1: Opening link tag. 2: Closing link tag */ echo sprintf( esc_html__( 'I %1$1sdonated a couple dollars to the software developer%2$3s whose work makes my life easier.', 'edd-wave' ), '<a href="https://paypal.me/canyonwebworks" target="_blank" rel="noopener">', '</a>' ); ?></label>
 			</p>
 		</fieldset>
 
@@ -243,11 +244,16 @@ class Admin {
 					<select name="business_id" id="business_id">
 						<?php
 						$business_id = $this->settings['business_id'] ?? '';
-						$option_html_output = '<option value="">&mdash; Select &mdash;</option>';
+						echo '<option value="">&mdash; Select &mdash;</option>';
 						foreach ( $businesses['data']['businesses']['edges'] as $edge ) {
-							$option_html_output .= '<option value="' . $edge['node']['id'] . '"' . selected( $edge['node']['id'], $business_id ) . '>' . $edge['node']['name'] . '</option>';
+							$id   = $edge['node']['id'];
+							$name = $edge['node']['name'];
+							printf( '<option value="%1$s"%2$s>%3$s</option>',
+								esc_attr( $id ),
+								selected( $id, $business_id, false ),
+								esc_html( $name )
+							);
 						}
-						echo $option_html_output;
 						?>
 					</select>
 					<br>
@@ -293,15 +299,20 @@ class Admin {
 
 						<select name="paypal_anchor_account_id" id="paypal_anchor_account_id">
 							<?php
-							$option_html_output = '<option value="">&mdash; Select &mdash;</option>';
+							echo '<option value="">&mdash; Select &mdash;</option>';
 							foreach ( $wave_asset_accounts['data']['business']['accounts']['edges'] as $edge ) {
 								if ( $edge['node']['isArchived'] ) {
 									continue;
 								}
-								$option_html_output .= '<option value="' . $edge['node']['id'] . '"' . selected( $edge['node']['id'], $paypal_anchor_account_id ) . '>' . $edge['node']['name'] . '</option>';
-							}
-							echo $option_html_output;
-							?>
+								$id   = $edge['node']['id'];
+								$name = $edge['node']['name'];
+								printf(
+										'<option value="%1$s"%2$s>%3$s</option>',
+										esc_attr( $id ),
+										selected( $id, $paypal_anchor_account_id, false ),
+										esc_html( $name )
+								);
+							} ?>
 						</select>
 					</p>
 				</div>
@@ -318,11 +329,18 @@ class Admin {
 						<label for="stripe_anchor_account_id">Stripe Anchor Account ID</label><br />
 
 						<select name="stripe_anchor_account_id" id="stripe_anchor_account_id">
-							<?php $option_html_output = '<option value="">&mdash; Select &mdash;</option>';
+							<?php
+							echo '<option value="">&mdash; Select &mdash;</option>';
 							foreach ( $wave_asset_accounts['data']['business']['accounts']['edges'] as $edge ) {
-								$option_html_output .= '<option value="' . $edge['node']['id'] . '"' . selected( $edge['node']['id'], $stripe_anchor_account_id ) . '>' . $edge['node']['name'] . '</option>';
+								$id = $edge['node']['id'];
+								$name = $edge['node']['name'];
+								printf(
+										'<option value="%1$s"%2$s>%3$s</option>',
+										esc_attr( $id ),
+										selected( $id, $stripe_anchor_account_id, false ),
+										esc_html( $name )
+								);
 							}
-							echo $option_html_output;
 							?>
 						</select>
 					</p>
@@ -366,7 +384,6 @@ class Admin {
 				<?php
 
 				// Create HTML <option>s containing Wave business income account ID -> names
-				$option_html_output = '';
 				$default_account = '';
 
 				foreach ( $wave_accounts['data']['business']['accounts']['edges'] as $edge ) {
@@ -374,7 +391,6 @@ class Admin {
 					if ( 'uncategorized income' === strtolower( $edge['node']['name'] ) ) {
 						$default_account = $edge['node']['id'];
 					}
-					$option_html_output .= '<option value="' . $edge['node']['id'] . '">' . $edge['node']['name'] . '</option>';
 				}
 
 				// Now let's get all the EDD products
@@ -395,12 +411,29 @@ class Admin {
 						$wave_income_account = $default_account;
 					}
 
-					echo '<tr id="edd-wave-row-' . $index . '">';
-					echo '<td class="edd-wave-local-value">' . $download->post_title;
-					echo '<input type="hidden" name="edd_wave_income[' . $download->ID . '][' . "parent" . ']" value="' . $wave_income_account . '">';
+					echo '<tr id="edd-wave-row-' . esc_attr( $index ) . '">';
+					echo '<td class="edd-wave-local-value">' . esc_html( $download->post_title );
+					echo '<input type="hidden" name="edd_wave_income[' . esc_attr( $download->ID ) . '][' . "parent" . ']" value="' . esc_attr( $wave_income_account ) . '">';
 					echo '</td>';
 					echo '<td><span class="dashicons dashicons-arrow-right-alt"></span></td>';
-					echo '<td class="edd-wave-remote-value"><select name="edd_wave_income_select-' . $index . '" class="edd-wave-select" data-selected="' . $wave_income_account . '">' . $option_html_output . '</select></td>';
+					?>
+
+					<td class="edd-wave-remote-value">
+						<select
+							name="edd_wave_income_select-<?php echo esc_attr( $index ); ?>"
+							class="edd-wave-select"
+							data-selected="<?php echo esc_attr( $wave_income_account ); ?>"
+						>
+							<?php foreach ( $wave_accounts['data']['business']['accounts']['edges'] as $edge ) { ?>
+								<option value="<?php echo esc_attr( $edge['node']['id'] ); ?>"
+									<?php selected( $edge['node']['id'], $wave_income_account ); ?>
+								>
+									<?php echo esc_html( $edge['node']['name'] ); ?>
+								</option>
+							<?php } ?>
+						</select>
+					</td>
+				<?php
 					echo '</tr>';
 
 					// Add more rows if EDD product also has variable pricing
@@ -415,12 +448,20 @@ class Admin {
 								$_key = $default_account;
 							}
 
-							echo '<tr id="edd-wave-row-' . $index . '-' . $key . '">';
-							echo '<td class="edd-wave-local-value">' . $download->post_title . ' - ' . $price["name"];
-							echo '<input type="hidden" name="edd_wave_income[' . $download->ID . '][' . $key . ']" value="' . $_key . '">';
+							echo '<tr id="edd-wave-row-' . esc_attr( $index ) . '-' . esc_attr( $key ) . '">';
+							echo '<td class="edd-wave-local-value">' . esc_html( $download->post_title ) . ' - ' . esc_html( $price["name"] );
+							echo '<input type="hidden" name="edd_wave_income[' . esc_attr( $download->ID ) . '][' . esc_attr( $key ) . ']" value="' . esc_attr( $_key ). '">';
 							echo '</td>';
 							echo '<td><span class="dashicons dashicons-arrow-right-alt"></span></td>';
-							echo '<td class="edd-wave-remote-value"><select name="edd_wave_income_select-' . $key . '" class="edd-wave-select" data-selected="' . $_key . '">' . $option_html_output . '</select></td>';
+							echo '<td class="edd-wave-remote-value"><select name="edd_wave_income_select-' . esc_attr( $key ) . '" class="edd-wave-select" data-selected="' . esc_attr( $_key ) . '">';
+							foreach ( $wave_accounts['data']['business']['accounts']['edges'] as $edge ) { ?>
+								<option value="<?php echo esc_attr( $edge['node']['id'] ); ?>"
+                                    <?php selected( $edge['node']['id'], $wave_income_account ); ?>
+								>
+									<?php echo esc_html( $edge['node']['name'] ); ?>
+								</option>
+							<?php }
+							echo '</select></td>';
 							echo '</tr>';
 
 						}
@@ -466,15 +507,23 @@ class Admin {
 
 				<?php
 
+				$expense_discounts = $this->settings['expense_discounts'] ?? '';
+				ob_start();
+
 				// Create HTML <option>s containing Wave business expense account ID -> names
-				$option_html_output = '<option value="">&mdash; Select &mdash;</option>';
 				foreach ( $expense_accounts['data']['business']['accounts']['edges'] as $edge ) {
 					if ( $edge['node']['isArchived'] ) {
 						continue;
 					}
-					$option_html_output .= '<option value="' . $edge['node']['id'] . '">' . $edge['node']['name'] . '</option>';
+					$id   = $edge['node']['id'];
+					$name = $edge['node']['name'];
+					printf(
+                        '<option value="%1$s">%2$s</option>',
+						esc_attr( $id ),
+						esc_html( $name )
+					);
 				}
-				$expense_discounts = $this->settings['expense_discounts'] ?? ''
+				$expense_account_options = ob_get_clean();
 				?>
 
 				<tr id="edd-wave-row">
@@ -482,8 +531,9 @@ class Admin {
 					<td><span class="dashicons dashicons-arrow-right-alt"></span></td>
 					<?php
 					echo '<td class="edd-wave-remote-value">';
-					echo '<select name="expense_discounts_select" class="edd-wave-select" data-selected="' . $expense_discounts . '">';
-					echo $option_html_output;
+					echo '<select name="expense_discounts_select" class="edd-wave-select" data-selected="' . esc_attr( $expense_discounts ) . '">';
+					echo '<option value="">&mdash; Select &mdash;</option>';
+					echo wp_kses( $expense_account_options, [ 'option' => [ 'value' => true ] ] );
 					echo '</select>';
 					echo '</td>';
 					?>
@@ -500,8 +550,8 @@ class Admin {
 						<td><span class="dashicons dashicons-arrow-right-alt"></span></td>
 						<?php
 						echo '<td class="edd-wave-remote-value">';
-						echo '<select name="stripe_fees_select" class="edd-wave-select" data-selected="' . $stripe_fees_account_id . '">';
-						echo $option_html_output;
+						echo '<select name="stripe_fees_select" class="edd-wave-select" data-selected="' . esc_attr( $stripe_fees_account_id ) . '">';
+						echo wp_kses( $expense_account_options, [ 'option' => [ 'value' => true ] ] );
 						echo '</select>';
 						echo '</td>';
 						?>
@@ -512,8 +562,8 @@ class Admin {
 						<td><span class="dashicons dashicons-arrow-right-alt"></span></td>
 						<?php
 						echo '<td class="edd-wave-remote-value">';
-						echo '<select name="stripe_refund_select" class="edd-wave-select" data-selected="' . $stripe_refund_account_id . '">';
-						echo $option_html_output;
+						echo '<select name="stripe_refund_select" class="edd-wave-select" data-selected="' . esc_attr( $stripe_refund_account_id  ) . '">';
+						echo wp_kses( $expense_account_options, [ 'option' => [ 'value' => true ] ] );
 						echo '</select>';
 						echo '</td>';
 						?>
@@ -530,8 +580,8 @@ class Admin {
 						<td><span class="dashicons dashicons-arrow-right-alt"></span></td>
 						<?php
 						echo '<td class="edd-wave-remote-value">';
-						echo '<select name="paypal_fees_select" class="edd-wave-select" data-selected="' . $paypal_fees_account_id . '">';
-						echo $option_html_output;
+						echo '<select name="paypal_fees_select" class="edd-wave-select" data-selected="' . esc_attr( $paypal_fees_account_id ) . '">';
+						echo wp_kses( $expense_account_options, [ 'option' => [ 'value' => true ] ] );
 						echo '</select>';
 						echo '</td>';
 						?>
@@ -559,7 +609,7 @@ class Admin {
 		} ?>
 
 		<div class="white-bx-rnd d-inline-block">
-			<p><?php echo sprintf( __( 'Need better tax mapping? %1$sHire Canyon Webworks to build it%2$s, or submit a well-formed %3$spull request%2$s.', 'edd-wave' ), '<a href="https://canyonwebworks.com" target="_blank" rel="noopener">', '</a>', '<a href="https://github.com/canyonwebworks/edd-wave/" target="_blank" rel="noopener">' ); ?></p>
+			<p><?php /* translators: 1: Opening link tag. 2: Closing link tag. 3: Opening link tag */ echo sprintf( esc_html__( 'Need better tax mapping? %1$1sHire Canyon Webworks to build it%2$2s, or submit a well-formed %3$3spull request%2$2s.', 'edd-wave' ), '<a href="https://canyonwebworks.com" target="_blank" rel="noopener">', '</a>', '<a href="https://github.com/canyonwebworks/edd-wave/" target="_blank" rel="noopener">' ); ?></p>
 			<?php
 			$default_account = '';
 				// Create HTML <option>s containing Wave liability accounts
@@ -571,11 +621,13 @@ class Admin {
 					if ( 'accounts payable' === strtolower( $edge['node']['name'] ) ) { // not an ideal default, but better than blank
 						$default_account = $edge['node']['id'];
 					}
-					$option_html_output .= '<option value="' . $edge['node']['id'] . '">' . $edge['node']['name'] . '</option>';
+					$option_html_output .= '<option value="' . esc_attr( $edge['node']['id'] ). '">' . esc_html( $edge['node']['name'] ) . '</option>';
 				}
 				$liability_account_id = $this->settings['tax_liability'] ?? $default_account; ?>
 				<select name="liability_select" class="edd-wave-select" data-selected="<?php echo esc_attr( $liability_account_id ); ?>">
-					<?php echo $option_html_output; ?>
+					<?php // echo $option_html_output;
+					echo wp_kses( $option_html_output, [ 'option' => [ 'value' => true ] ] ); ?>
+
 				</select>
 			</div>
 		<?php 

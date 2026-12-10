@@ -5,6 +5,8 @@ namespace CanyonWebworks\EDDWave;
 use Exception;
 use WP_Error;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Handles Wave Apps OAuth 2.0 Authorization Code Flow
  */
@@ -48,7 +50,7 @@ class OAuth {
 	public function oauth_connect_redirect(): void {
 
 		if ( ! current_user_can( 'manage_shop_settings' ) ) {
-			edd_debug_log( 'EDD + Wave: ' . __( 'You don\'t have permission to do that.', 'edd-wave' ) );
+			edd_debug_log( 'EDD + Wave: ' . esc_html__( 'You don\'t have permission to do that.', 'edd-wave' ) );
 			return;
 		}
 
@@ -61,7 +63,7 @@ class OAuth {
 			exit;
 		}
 
-		wp_die( 'EDD + Wave: ' . __( 'OAuth not configured properly. Please check Client ID and Secret in settings.', 'edd-wave' ) );
+		wp_die( 'EDD + Wave: ' . esc_html__( 'OAuth not configured properly. Please check Client ID and Secret in settings.', 'edd-wave' ) );
 
 	}
 
@@ -118,7 +120,7 @@ class OAuth {
 			add_settings_error( 'edd_wave', 'oauth_fail', 'Connection failed. See logs.' );
 			add_query_arg( 'connected', false, $redirect_url );
 		}
-		wp_redirect( $redirect_url );
+		wp_safe_redirect( $redirect_url );
 		exit;
 
 	}

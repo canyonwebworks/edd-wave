@@ -1,11 +1,12 @@
 <?php
 
 namespace CanyonWebworks\EDDWave;
+
 use EDD\Gateways\PayPal\API as PayPalAPI;
 use EDD_Payment;
 use Exception;
 
-defined( 'ABSPATH' ) || exit; // Exit if accessed directly
+defined( 'ABSPATH' ) || exit;
 
 final class EDDWave {
 
