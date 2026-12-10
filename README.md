@@ -8,9 +8,11 @@ The Wave + EDD plugin has a settings panel where you can map your downloads and 
 
 ## Authentication
 
-Wave Apps requires a paid account to acquire Oath Client keys. There is a way around that using this plugin, but we don't necessarily recommend using it.
+Wave Apps requires a paid account to acquire Oath Client keys. There is a way around that using this plugin, but we don't necessarily recommend using it. 
 
-When using Oath and setting up a Wave Application, the whitelisted redirect URL should look like:
+That said, the workaround can be made secure by using provided provisions environment variables (for phpdotenv, etc) or filter hook (for AWS Secrets Manager, Vault) to store a Wave full access token.
+
+When using OAuth and setting up a Wave Application, the whitelisted redirect URL should look like:
 
 https://yourdomain.com/wp-admin/admin-post.php?action=edd_wave_oauth_callback
 
