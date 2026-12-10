@@ -1,8 +1,6 @@
 <?php
 
-namespace CanyonWebworks\EDDWave\Classes;
-
-use Canyonwebworks\EDDWave\Classes\OAuth;
+namespace CanyonWebworks\EDDWave;
 use EDD\Gateways\PayPal;
 use Exception;
 
@@ -10,15 +8,9 @@ defined( 'ABSPATH' ) || exit; // Exit if accessed directly
 
 final class EDDWave {
 
-	private $settings;
-
-	private $business_id;
+	public $settings;
 
 	private $payment_completed_date;
-
-	private $access_token;
-
-	private $full_access_token;
 
 	private $anchor_account_id = '';
 
@@ -27,7 +19,7 @@ final class EDDWave {
 	 *
 	 * @var EDDWave
 	 */
-	protected static $_instance = null;
+	protected static $instance = null;
 
 	/**
 	 * Instantiator
@@ -36,33 +28,34 @@ final class EDDWave {
 	 */
 	public static function instance() {
 
-		if ( ! isset( self::$_instance ) && ! ( self::$_instance instanceof EDDWave ) ) {
-			self::$_instance = new EDDWave;
+		if ( ! isset( self::$instance ) && ! ( self::$instance instanceof EDDWave ) ) {
+			self::$instance = new EDDWave;
+			self::$instance->load();
 		}
-		return self::$_instance;
+		return self::$instance;
 
 	}
 
 	/**
 	 * Constructor
 	 */
-	public function __construct() {
+	public function __construct() {}
+
+	/**
+	 * Load up EDD Wave!
+	 */
+	private function load(): void {
+
+		require_once EDD_WAVE_PLUGIN_DIR . '/src/Settings.php';
+		require_once EDD_WAVE_PLUGIN_DIR . '/src/OAuth.php';
 
 		$this->settings = (array) get_option( 'edd_wave', [] );
-
-		$this->access_token = $this->settings['access_token'] ?? '';
-
-		$this->full_access_token = $this->settings['full_access_token'] ?? '';
-
-		$this->business_id = $this->settings['business_id'] ?? '';
 
 		$this->payment_completed_date = date( 'Y-m-d' );
 
 		add_action( 'init', [ $this, 'init' ] );
 
-		add_action( 'plugins_loaded', [ $this, 'plugins_loaded' ] );
-
-		if ( empty( $this->access_token ) && empty( $this->full_access_token ) ) {
+		if ( empty( $this->settings['access_token'] ) && empty( $this->get_full_access_token() ) ) {
 			edd_debug_log( __( 'Wave + EDD warning: a Wave access token must be saved in settings to reach API.', 'edd-wave' ) );
 			return;
 		}
@@ -91,11 +84,10 @@ final class EDDWave {
 	 */
 	public function init() {
 
-		require_once __DIR__ . '/OAuth.php';
+		load_plugin_textdomain( 'edd-wave', false, EDD_WAVE_PLUGIN_DIR . '/lang' );
 
 		if ( is_admin() ) {
 			if ( current_user_can( 'manage_shop_settings' ) ) {
-				require_once EDD_WAVE_PLUGIN_DIR . '/Classes/Settings.php';
 				new Settings;
 
 				// Register OAuth handlers
@@ -106,17 +98,6 @@ final class EDDWave {
 			}
 
 		}
-
-	}
-
-	/**
-	 * Load i18n
-	 *
-	 * @return void
-	 */
-	public function plugins_loaded() {
-
-		load_plugin_textdomain( 'edd-wave', false, EDD_WAVE_PLUGIN_DIR . '/lang' );
 
 	}
 
@@ -151,12 +132,10 @@ final class EDDWave {
 
 			if ( ! $response->purchase_units ) {
 				throw new Exception( __( 'Bad (unusable) response from PayPal API.', 'edd-wave' ) );
-				return;
 			}
 
 			if ( ! $payment->downloads ) {
 				throw new Exception( __( 'EDD payment object doesn\'t seem to include any downloads.', 'edd-wave' ) );
-				return;
 			}
 
 		} catch ( Exception $e ) {
@@ -452,7 +431,7 @@ final class EDDWave {
 
 				'inputMoneyTransactionCreate' => [
 
-					'businessId'  => $this->business_id,
+					'businessId'  => $this->settings['business_id'] ?? '',
 					'externalId'  => strval( $payment->ID ),
 					'date'        => $this->payment_completed_date,
 					'description' => apply_filters( 'edd_wave_transaction_description', 'EDD #' . $payment->ID . ' from ' . $payment->first_name . ' ' . $payment->last_name, $payment ),
@@ -497,7 +476,7 @@ final class EDDWave {
 	 */
 	private function http_request( string $data ) {
 
-		$access_token = ! empty( $this->settings['access_token'] ) ? $this->settings['access_token'] : $this->full_access_token;
+		$access_token = ! empty( $this->settings['access_token'] ) ? $this->settings['access_token'] : $this->get_full_access_token();
 
 		$headers = [
 			'Authorization' => 'Bearer ' . $access_token,
@@ -590,7 +569,7 @@ final class EDDWave {
 	 */
 	private function get_accounts( string $type = "INCOME" ) {
 
-		if ( empty( $this->business_id ) ) {
+		if ( empty( $this->settings['business_id'] ) ) {
 			return false;
 		}
 
@@ -613,7 +592,7 @@ final class EDDWave {
 				}
 			}',
 			'variables' => [
-				'businessId'    => $this->business_id,
+				'businessId'    => $this->settings['business_id'],
 				'types'         => $type,
 				'page'          => 1,
 				'pageSize'      => 500,
@@ -700,6 +679,36 @@ final class EDDWave {
 			wp_redirect( admin_url( 'edit.php?post_type=download&page=wave-edd&settings-updated=true' ) );
 		}
 		exit;
+
+	}
+
+	/**
+	 * @return string
+	 */
+	private function get_full_access_token() {
+
+		// Allow runtime injection (AWS Secrets Manager, Vault, custom code)
+		$filtered = apply_filters( 'edd_wave_full_access_token', '' );
+		if ( is_string( $filtered ) && '' !== $filtered ) {
+			return $filtered;
+		}
+
+		$env_name = 'EDD_WAVE_FULL_ACCESS_TOKEN';
+
+		// Check server environment variables (covers .env via phpdotenv & host-level env vars)
+		$env_val = OAuth::get_env( $env_name );
+		if ( '' !== $env_val ) {
+			return $env_val;
+		}
+
+		// Check wp-config.php constants
+		if ( defined( $env_name ) && is_string( constant( $env_name ) ) ) {
+			return constant( $env_name );
+		}
+
+		// Fallback to database option
+		return (string) $this->settings['full_access_token'] ?? '';
+
 
 	}
 
