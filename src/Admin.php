@@ -74,7 +74,7 @@ class Admin {
 	 * @param string $current_page
 	 * @param bool $is_single_view
 	 *
-	 * @return mixed
+	 * @return string
 	 */
 	public function edd_settings_page_title( string $page_title, string $current_page, bool $is_single_view ) {
 
@@ -248,7 +248,7 @@ class Admin {
 						foreach ( $businesses['data']['businesses']['edges'] as $edge ) {
 							$id   = $edge['node']['id'];
 							$name = $edge['node']['name'];
-							printf( '<option value="%1$s"%2$s>%3$s</option>',
+							printf( '<option value="%1$s" %2$s>%3$s</option>',
 								esc_attr( $id ),
 								selected( $id, $business_id, false ),
 								esc_html( $name )
@@ -307,7 +307,7 @@ class Admin {
 								$id   = $edge['node']['id'];
 								$name = $edge['node']['name'];
 								printf(
-										'<option value="%1$s"%2$s>%3$s</option>',
+										'<option value="%1$s" %2$s>%3$s</option>',
 										esc_attr( $id ),
 										selected( $id, $paypal_anchor_account_id, false ),
 										esc_html( $name )
@@ -335,7 +335,7 @@ class Admin {
 								$id = $edge['node']['id'];
 								$name = $edge['node']['name'];
 								printf(
-										'<option value="%1$s"%2$s>%3$s</option>',
+										'<option value="%1$s" %2$s>%3$s</option>',
 										esc_attr( $id ),
 										selected( $id, $stripe_anchor_account_id, false ),
 										esc_html( $name )
